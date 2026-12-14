@@ -2,7 +2,7 @@
 
 TradeDaybook is a personal trading journal for planning a trading day, recording trades, and reviewing execution. The product requirements are in [MARKET_WORKSPACE_PRD.md](MARKET_WORKSPACE_PRD.md).
 
-The PRD is proposed. The current codebase is an initial React and Laravel scaffold with a working API health endpoint; the trading journal features below are planned, not yet implemented.
+The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, and a static reference dashboard. The trading journal workflows below are planned, not yet implemented.
 
 ## Product workflow
 
@@ -31,20 +31,27 @@ Delivery is planned in stages: first the Gold Petal workflow, then Nifty Options
 - **Frontend:** React and Vite (`Frontend/`)
 - **Backend:** Laravel 13 and PHP 8.3+ (`Backend/`)
 - **Local API connection:** Vite proxies `/api` requests to Laravel at `http://127.0.0.1:8000`.
-- **Database:** SQLite by default in the Laravel environment configuration.
+- **Database:** MySQL (`tradedaybook-local` locally), using InnoDB tables.
 
-The frontend currently calls `GET /api/health` to show whether the Laravel backend is reachable.
+The frontend calls the Laravel API through Vite's development proxy. Authentication uses Sanctum session cookies and CSRF protection.
 
 ## Run locally
 
-Install PHP 8.3 or newer, Composer, Node.js, and npm. From the repository root, prepare Laravel in PowerShell:
+Install PHP 8.3 or newer, Composer, Node.js, and npm. Start MySQL in WAMP and make sure the `tradedaybook-local` database exists. The example configuration uses `127.0.0.1:3306`, the `root` user, and a blank password; adjust `Backend/.env` to match your local MySQL credentials.
+
+If the database does not exist yet, create it in phpMyAdmin or run:
+
+```sql
+CREATE DATABASE `tradedaybook-local` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+From the repository root, prepare Laravel in PowerShell:
 
 ```powershell
 cd Backend
 composer install
 Copy-Item .env.example .env
 php artisan key:generate
-if (!(Test-Path database/database.sqlite)) { New-Item -ItemType File -Path database/database.sqlite }
 php artisan migrate
 ```
 

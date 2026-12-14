@@ -1,28 +1,33 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
+import AuthScreen from './components/AuthScreen'
+import Dashboard from './components/Dashboard'
+import { api } from './lib/api'
 import './App.css'
 
 function App() {
-  const [backend, setBackend] = useState({ status: 'checking', name: '' })
+  const [user, setUser] = useState(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [backendUnavailable, setBackendUnavailable] = useState(false)
+  const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState('')
 
   useEffect(() => {
     let isMounted = true
 
-    fetch('/api/health')
+    api.get('/api/user')
       .then((response) => {
-        if (!response.ok) {
-          throw new Error('Backend returned an error')
-        }
-
-        return response.json()
-      })
-      .then((data) => {
         if (isMounted) {
-          setBackend({ status: 'connected', name: data.application })
+          setUser(response.data.data)
         }
       })
-      .catch(() => {
+      .catch((error) => {
+        if (isMounted && error.response?.status !== 401) {
+          setBackendUnavailable(true)
+        }
+      })
+      .finally(() => {
         if (isMounted) {
-          setBackend({ status: 'offline', name: '' })
+          setIsLoading(false)
         }
       })
 
@@ -31,89 +36,31 @@ function App() {
     }
   }, [])
 
-  const statusLabels = {
-    checking: 'Checking connection',
-    connected: 'Backend connected',
-    offline: 'Backend not running',
+  async function handleLogout() {
+    setIsLoggingOut(true)
+    setLogoutError('')
+
+    try {
+      await api.post('/api/logout')
+      setUser(null)
+      setBackendUnavailable(false)
+    } catch {
+      setLogoutError('Could not sign out. Check your connection and try again.')
+    } finally {
+      setIsLoggingOut(false)
+    }
   }
 
-  return (
-    <main className="page-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="TradeDaybook home">
-          <span className="brand-mark" aria-hidden="true">T</span>
-          <span>TradeDaybook</span>
-        </a>
-        <span className="topbar-label">Trading journal</span>
-      </header>
+  if (isLoading) {
+    return <main className="loading-screen"><span className="loading-mark">T</span><span>Opening your journal…</span></main>
+  }
 
-      <section className="welcome-card" aria-labelledby="welcome-title">
-        <div className="welcome-copy">
-          <p className="eyebrow">Your workspace</p>
-          <h1 id="welcome-title">Build with clarity.</h1>
-          <p className="intro">
-            Your trading journal workspace is ready. This React frontend is
-            connected to a Laravel API backend.
-          </p>
-          <div className={`connection connection--${backend.status}`} role="status">
-            <span className="connection-dot" aria-hidden="true" />
-            <span>{statusLabels[backend.status]}</span>
-            {backend.name && <span className="connection-name">· {backend.name}</span>}
-          </div>
-        </div>
+  if (!user) {
+    return <AuthScreen onAuthenticated={setUser} backendUnavailable={backendUnavailable} />
+  }
 
-        <div className="welcome-art" aria-hidden="true">
-          <div className="chart-card">
-            <div className="chart-heading"><span /><span /><span /></div>
-            <div className="chart-grid">
-              <span className="chart-line" />
-              <span className="chart-candle candle-one" />
-              <span className="chart-candle candle-two" />
-              <span className="chart-candle candle-three" />
-              <span className="chart-candle candle-four" />
-              <span className="chart-candle candle-five" />
-              <span className="chart-candle candle-six" />
-            </div>
-          </div>
-          <span className="art-orbit art-orbit-one" />
-          <span className="art-orbit art-orbit-two" />
-        </div>
-      </section>
-
-      <section className="stack-section" aria-labelledby="stack-title">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Project foundation</p>
-            <h2 id="stack-title">A clean start for your workflow.</h2>
-          </div>
-          <p>Two focused apps, one connected development setup.</p>
-        </div>
-        <div className="stack-grid">
-          <article className="stack-card">
-            <div className="stack-icon stack-icon--react" aria-hidden="true">R</div>
-            <div>
-              <h3>React frontend</h3>
-              <p>Vite-powered interface in <code>Frontend</code>.</p>
-            </div>
-            <span className="stack-badge">Port 5173</span>
-          </article>
-          <article className="stack-card">
-            <div className="stack-icon stack-icon--laravel" aria-hidden="true">L</div>
-            <div>
-              <h3>Laravel backend</h3>
-              <p>PHP API and data layer in <code>Backend</code>.</p>
-            </div>
-            <span className="stack-badge">Port 8000</span>
-          </article>
-        </div>
-      </section>
-
-      <footer className="page-footer">
-        <span>Made for thoughtful trading.</span>
-        <span>React <i /> Laravel</span>
-      </footer>
-    </main>
-  )
+  return <Dashboard user={user} onLogout={handleLogout} isLoggingOut={isLoggingOut} logoutError={logoutError} />
 }
 
 export default App
+
