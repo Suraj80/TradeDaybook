@@ -1,5 +1,6 @@
 ﻿import { useState } from 'react'
 import { api, initializeCsrfProtection } from '../lib/api'
+import ThemeToggle from './ThemeToggle'
 
 function PasswordVisibilityIcon({ visible }) {
   return (
@@ -10,7 +11,7 @@ function PasswordVisibilityIcon({ visible }) {
   )
 }
 
-function AuthScreen({ onAuthenticated, backendUnavailable }) {
+function AuthScreen({ onAuthenticated, backendUnavailable, theme, onToggleTheme }) {
   const [mode, setMode] = useState('login')
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
@@ -101,6 +102,7 @@ function AuthScreen({ onAuthenticated, backendUnavailable }) {
       </section>
 
       <section className="auth-side" aria-labelledby="auth-title">
+        <div className="auth-theme-toolbar"><ThemeToggle theme={theme} onToggle={onToggleTheme} /></div>
         <div className="auth-card">
           <div className="auth-card-heading">
             <p className="auth-eyebrow">Your personal workspace</p>

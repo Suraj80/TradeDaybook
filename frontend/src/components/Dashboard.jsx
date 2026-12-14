@@ -1,7 +1,11 @@
 ﻿import { useState } from 'react'
 
+import TradingViewChart from './TradingViewChart'
+import ThemeToggle from './ThemeToggle'
+
 const navigationItems = [
-  { label: 'Today', icon: '◷', active: true },
+  { label: 'Today', icon: '◷', page: 'today' },
+  { label: 'Chart', icon: '⌁', page: 'chart' },
   { label: 'Calendar', icon: '▦' },
   { label: 'Journal', icon: '≋' },
   { label: 'Weekly review', icon: '⌁' },
@@ -16,7 +20,10 @@ const recentTrades = [
 
 const chartPoints = '0,104 42,94 84,110 126,78 168,84 210,55 252,67 294,42 336,51 378,19'
 
-function Dashboard({ user, onLogout, isLoggingOut, logoutError }) {
+function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleTheme }) {
+  const [activePage, setActivePage] = useState('today')
+  const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [today] = useState(() => new Intl.DateTimeFormat('en-IN', {
     weekday: 'long',
     day: 'numeric',
@@ -26,18 +33,35 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError }) {
   }).format(new Date()))
 
   return (
-    <main className="dashboard-shell">
+    <main className={`dashboard-shell ${isSidebarCollapsed ? 'dashboard-shell--sidebar-collapsed' : ''}`}>
       <aside className="sidebar">
-        <a className="brand sidebar-brand" href="/" aria-label="TradeDaybook home">
-          <span className="brand-mark">T</span><span>TradeDaybook</span>
-        </a>
+        <div className="sidebar-header">
+          <a className="brand sidebar-brand" href="/" aria-label="TradeDaybook home">
+            <span className="brand-mark">T</span><span>TradeDaybook</span>
+          </a>
+          <button
+            className="sidebar-toggle"
+            type="button"
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Minimise sidebar'}
+            aria-expanded={!isSidebarCollapsed}
+            title={isSidebarCollapsed ? 'Expand sidebar' : 'Minimise sidebar'}
+          >
+            <span aria-hidden="true">{isSidebarCollapsed ? '›' : '‹'}</span>
+          </button>
+        </div>
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-navigation" aria-label="Main navigation">
-          {navigationItems.map((item) => (
-            <div className={`nav-item ${item.active ? 'nav-item--active' : 'nav-item--planned'}`} key={item.label} aria-current={item.active ? 'page' : undefined} aria-disabled={!item.active}>
+          {navigationItems.map((item) => item.page ? (
+            <button className={`nav-item ${activePage === item.page ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => setActivePage(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : undefined}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
-              {!item.active && <span className="planned-label">Soon</span>}
+            </button>
+          ) : (
+            <div className="nav-item nav-item--planned" key={item.label} aria-label={item.label} title={item.label} aria-disabled="true">
+              <span className="nav-icon" aria-hidden="true">{item.icon}</span>
+              <span>{item.label}</span>
+              <span className="planned-label">Soon</span>
             </div>
           ))}
         </nav>
@@ -53,12 +77,36 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError }) {
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>Today</strong></div>
-          <div className="topbar-actions"><span className="date-label">{today}</span><button className="logout-button" type="button" onClick={onLogout} disabled={isLoggingOut}>{isLoggingOut ? 'Signing out…' : 'Log out'}</button><span className="user-avatar" aria-hidden="true">{user.name.trim().charAt(0).toUpperCase()}</span></div>
+          <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></div>
+          <button className="mobile-page-switch" type="button" onClick={() => setActivePage(activePage === 'today' ? 'chart' : 'today')} aria-label={activePage === 'today' ? 'Open chart' : 'Open today dashboard'}>{activePage === 'today' ? 'Chart ↗' : 'Today ↗'}</button>
+          <div className="topbar-actions">
+            <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+            <span className="date-label">{today}</span>
+            <div className={`profile-menu ${isProfileMenuOpen ? 'profile-menu--open' : ''}`} onMouseLeave={() => setIsProfileMenuOpen(false)}>
+              <button className="user-avatar" type="button" onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)} aria-label="Open profile menu" aria-haspopup="menu" aria-expanded={isProfileMenuOpen}>
+                {user.name.trim().charAt(0).toUpperCase()}
+              </button>
+              <div className="profile-menu-dropdown" role="menu">
+                <span className="profile-menu-name">{user.name}</span>
+                <button className="logout-menu-button" type="button" role="menuitem" onClick={onLogout} disabled={isLoggingOut}>{isLoggingOut ? 'Signing out…' : 'Log out'}</button>
+              </div>
+            </div>
+          </div>
         </header>
 
-        <div className="dashboard-content">
+        <div className={`dashboard-content ${activePage === 'chart' ? 'dashboard-content--chart' : ''}`}>
           {logoutError && <div className="dashboard-alert" role="alert">{logoutError}</div>}
+          {activePage === 'chart' ? (
+            <>
+              <div className="page-title-row chart-page-title">
+                <div><p className="section-kicker">MARKET CHARTS</p><h1>TradingView chart</h1><p className="page-subtitle">Explore market price action and technical indicators.</p></div>
+                <span className="sample-badge"><span /> Market data provided by TradingView</span>
+              </div>
+              <TradingViewChart theme={theme} />
+              <footer className="dashboard-footer"><span>TradeDaybook · Chart workspace</span><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">Powered by TradingView ↗</a></footer>
+            </>
+          ) : (
+          <>
           <div className="page-title-row">
             <div><p className="section-kicker">YOUR TRADING JOURNAL</p><h1>Welcome back, {user.name.trim().split(/\s+/)[0]}.</h1><p className="page-subtitle">A clear view of your process, one session at a time.</p></div>
             <span className="sample-badge"><span /> Sample figures · for layout reference</span>
@@ -107,6 +155,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError }) {
           </section>
 
           <footer className="dashboard-footer"><span>TradeDaybook · A journal for thoughtful trading</span><span>Showing sample dashboard data</span></footer>
+          </>
+          )}
         </div>
       </section>
     </main>

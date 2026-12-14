@@ -1,0 +1,70 @@
+.theme-toggle {
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--green);
+  background: var(--paper);
+}
+
+.theme-toggle:hover { background: var(--surface-soft); }
+.auth-theme-toolbar { display: flex; width: min(100%, 408px); justify-content: flex-end; margin-bottom: 12px; }
+.loading-theme-toggle { position: absolute; top: 20px; right: 20px; }
+
+:root[data-theme='dark'] :is(.auth-page, .auth-side, .loading-screen, .dashboard-shell) { background: var(--page); }
+:root[data-theme='dark'] .auth-intro { background: #122c22; }
+:root[data-theme='dark'] :is(.sidebar, .dashboard-topbar, .metric-card, .panel, .profile-menu-dropdown, .chart-workspace, .sidebar-toggle, .mobile-page-switch, .chart-symbol-picker select, .form-field input, .logout-menu-button) { background: var(--paper); border-color: var(--line); }
+:root[data-theme='dark'] :is(.brand:not(.brand--light), .auth-card-heading h2, .page-title-row h1, .metric-card > strong, .panel-heading h2, .chart-summary strong, .instrument-info strong, .profile-details strong, .privacy-note strong, .mobile-brand, .chart-workspace-toolbar > div strong, .form-field, .form-field input) { color: var(--ink); }
+:root[data-theme='dark'] :is(.auth-card-heading > p:last-child, .auth-tabs button, .remember-row, .auth-terms, .auth-side-footer, .auth-side-footer span:first-child, .loading-screen, .nav-item, .nav-icon, .privacy-note small, .profile-details small, .profile-row, .breadcrumb, .breadcrumb strong, .date-label, .profile-menu-name, .page-subtitle, .metric-top, .metric-foot, .metric-muted, .panel-kicker, .period-pill, .period-pill span, .chart-summary small, .chart-y-labels, .chart-x-labels, .panel-more, .instrument-info small, .instrument-result small, .instrument-total, .instrument-footnote, .table-note, .trade-table th, .trade-table td, .dashboard-footer, .chart-workspace-toolbar > div span, .chart-symbol-picker > span, .workspace-label, .planned-label) { color: var(--muted); }
+:root[data-theme='dark'] :is(.auth-eyebrow, .section-kicker, .sidebar-toggle, .mobile-page-switch, .chart-symbol-picker select, .dashboard-footer a, .password-visibility-toggle) { color: var(--green); }
+:root[data-theme='dark'] :is(.auth-tabs, .privacy-note) { border-color: var(--line); background: var(--surface-soft); }
+:root[data-theme='dark'] .auth-tabs button.is-active { color: var(--green); background: #31483a; box-shadow: 0 1px 3px #0003; }
+:root[data-theme='dark'] :is(.side-navigation .nav-item--active, .avatar, .user-avatar, .privacy-icon) { color: var(--green); background: #293f32; }
+:root[data-theme='dark'] .nav-item--active .nav-icon { color: var(--green); }
+:root[data-theme='dark'] .nav-item--planned { color: #93a399; }
+:root[data-theme='dark'] :is(.sidebar-toggle:hover, .password-visibility-toggle:hover) { color: var(--green); background: var(--surface-soft); }
+:root[data-theme='dark'] :is(.profile-row, .profile-menu-name, .period-pill, .instrument-row, .trade-table th, .trade-table td, .chart-workspace-toolbar) { border-color: var(--line); }
+:root[data-theme='dark'] .breadcrumb-divider { color: #819589; }
+:root[data-theme='dark'] .profile-menu-dropdown { box-shadow: 0 12px 28px #0005; }
+:root[data-theme='dark'] .form-field input::placeholder { color: #8da093; }
+:root[data-theme='dark'] .form-field input:focus { border-color: var(--focus); box-shadow: 0 0 0 3px #95d3ad26; }
+:root[data-theme='dark'] .form-field input[aria-invalid='true'] { border-color: var(--negative); }
+:root[data-theme='dark'] .remember-row input { accent-color: var(--green); }
+:root[data-theme='dark'] .submit-button { color: #102318; background: #95d3ad; }
+:root[data-theme='dark'] .submit-button:hover:not(:disabled) { background: #b6e4c7; }
+:root[data-theme='dark'] :is(.field-error, .logout-menu-button) { color: var(--negative); }
+:root[data-theme='dark'] :is(.logout-menu-button:hover:not(:disabled), .logout-menu-button:focus-visible) { background: #3c2925; }
+:root[data-theme='dark'] :is(.form-alert, .dashboard-alert) { color: #ffc0ad; border-color: #754d40; background: #34251f; }
+:root[data-theme='dark'] .sample-badge { color: #e1bc79; border-color: #665234; background: #30291d; }
+:root[data-theme='dark'] .metric-icon--green { color: #95d3ad; background: #293f32; }
+:root[data-theme='dark'] .metric-icon--blue { color: #9ecbdd; background: #243740; }
+:root[data-theme='dark'] .metric-icon--gold { color: #e1bc79; background: #3c3323; }
+:root[data-theme='dark'] .metric-icon--lavender { color: #bfb3ea; background: #343047; }
+:root[data-theme='dark'] :is(.trend-up, .instrument-result strong, .instrument-total strong) { color: var(--positive); }
+:root[data-theme='dark'] .spark-green { color: #95d3ad; }
+:root[data-theme='dark'] .spark-blue { color: #9ecbdd; }
+:root[data-theme='dark'] .spark-gold { color: #e1bc79; }
+:root[data-theme='dark'] .spark-lavender { color: #bfb3ea; }
+:root[data-theme='dark'] .performance-chart svg { background: repeating-linear-gradient(to bottom, transparent 0 30px, #304238 31px); }
+:root[data-theme='dark'] .chart-stroke { stroke: var(--positive); }
+:root[data-theme='dark'] .performance-chart circle { fill: var(--positive); stroke: var(--paper); }
+:root[data-theme='dark'] :is(.trade-setup, .trade-time) { color: var(--muted) !important; }
+:root[data-theme='dark'] .trade-result--positive { color: var(--positive) !important; }
+:root[data-theme='dark'] .trade-result--negative { color: var(--negative) !important; }
+:root[data-theme='dark'] .dashboard-footer a:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+  .auth-theme-toolbar { width: min(100%, 430px); margin-bottom: 14px; }
+  .dashboard-topbar { gap: 8px; }
+  .topbar-actions { gap: 8px; }
+  .topbar-actions .theme-toggle { width: 30px; height: 30px; }
+  .mobile-page-switch { padding-right: 7px; padding-left: 7px; white-space: nowrap; }
+}
+
+@media (max-width: 540px) {
+  .date-label { display: none; }
+}
