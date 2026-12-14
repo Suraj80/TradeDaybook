@@ -1,6 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\GoldAnalysisImageController;
+use App\Http\Controllers\GoldPostmarketController;
+use App\Http\Controllers\GoldPremarketController;
+use App\Http\Controllers\GoldPremarketImageController;
+use App\Http\Controllers\GoldTradingPlanController;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +23,15 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'show']);
+    Route::put('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'update']);
+    Route::get('/gold-postmarket/{date}', [GoldPostmarketController::class, 'show']);
+    Route::put('/gold-postmarket/{date}', [GoldPostmarketController::class, 'update']);
+    Route::get('/gold-analysis-images/{image}', [GoldAnalysisImageController::class, 'show']);
+    Route::get('/gold-premarket/{date}', [GoldPremarketController::class, 'show']);
+    Route::put('/gold-premarket/{date}', [GoldPremarketController::class, 'update']);
+    Route::get('/gold-premarket-images/{image}', [GoldPremarketImageController::class, 'show']);
+
     Route::get('/user', function (Request $request): JsonResponse {
         return UserResource::make($request->user())
             ->response()

@@ -2,9 +2,14 @@
 
 import TradingViewChart from './TradingViewChart'
 import ThemeToggle from './ThemeToggle'
+import AnalysisWorkspace from './AnalysisWorkspace'
+import DayOverview from './DayOverview'
+import { todayIst } from '../lib/premarket'
 
 const navigationItems = [
   { label: 'Today', icon: '◷', page: 'today' },
+  { label: 'Analysis', icon: '◇', page: 'premarket' },
+  { label: 'Day Overview', icon: '▤', page: 'overview' },
   { label: 'Chart', icon: '⌁', page: 'chart' },
   { label: 'Calendar', icon: '▦' },
   { label: 'Journal', icon: '≋' },
@@ -22,6 +27,25 @@ const chartPoints = '0,104 42,94 84,110 126,78 168,84 210,55 252,67 294,42 336,5
 
 function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleTheme }) {
   const [activePage, setActivePage] = useState('today')
+  const [premarketDirty, setPremarketDirty] = useState(false)
+  const [premarketSaving, setPremarketSaving] = useState(false)
+  const [selectedTradingDate, setSelectedTradingDate] = useState(todayIst)
+  const [analysisStartTab, setAnalysisStartTab] = useState('premarket')
+
+  function navigate(page, section = 'premarket') {
+    if (page === activePage || premarketSaving) return
+    if (premarketDirty && !window.confirm('Discard unsaved analysis changes and leave this page?')) return
+    setPremarketDirty(false)
+    if (page === 'premarket') setAnalysisStartTab(section)
+    setActivePage(page)
+    window.scrollTo({ top: 0 })
+  }
+
+  function logout() {
+    if (premarketSaving) return
+    if (premarketDirty && !window.confirm('Discard unsaved analysis changes and sign out?')) return
+    onLogout()
+  }
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [today] = useState(() => new Intl.DateTimeFormat('en-IN', {
@@ -53,7 +77,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-navigation" aria-label="Main navigation">
           {navigationItems.map((item) => item.page ? (
-            <button className={`nav-item ${activePage === item.page ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => setActivePage(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : undefined}>
+            <button className={`nav-item ${activePage === item.page ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => navigate(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : undefined}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
             </button>
@@ -77,8 +101,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb"><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></div>
-          <button className="mobile-page-switch" type="button" onClick={() => setActivePage(activePage === 'today' ? 'chart' : 'today')} aria-label={activePage === 'today' ? 'Open chart' : 'Open today dashboard'}>{activePage === 'today' ? 'Chart ↗' : 'Today ↗'}</button>
+          <div className="breadcrumb">{!['premarket', 'overview'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></>}</div>
+          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Today</option><option value="premarket">Analysis</option><option value="overview">Day Overview</option><option value="chart">Chart</option></select>
           <div className="topbar-actions">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <span className="date-label">{today}</span>
@@ -88,7 +112,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
               </button>
               <div className="profile-menu-dropdown" role="menu">
                 <span className="profile-menu-name">{user.name}</span>
-                <button className="logout-menu-button" type="button" role="menuitem" onClick={onLogout} disabled={isLoggingOut}>{isLoggingOut ? 'Signing out…' : 'Log out'}</button>
+                <button className="logout-menu-button" type="button" role="menuitem" onClick={logout} disabled={isLoggingOut || premarketSaving}>{isLoggingOut ? 'Signing out…' : 'Log out'}</button>
               </div>
             </div>
           </div>
@@ -96,7 +120,11 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
 
         <div className={`dashboard-content ${activePage === 'chart' ? 'dashboard-content--chart' : ''}`}>
           {logoutError && <div className="dashboard-alert" role="alert">{logoutError}</div>}
-          {activePage === 'chart' ? (
+          {activePage === 'premarket' ? (
+            <AnalysisWorkspace date={selectedTradingDate} onDateChange={setSelectedTradingDate} initialTab={analysisStartTab} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
+          ) : activePage === 'overview' ? (
+            <DayOverview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenAnalysis={(section) => navigate('premarket', section)} />
+          ) : activePage === 'chart' ? (
             <>
               <div className="page-title-row chart-page-title">
                 <div><p className="section-kicker">MARKET CHARTS</p><h1>TradingView chart</h1><p className="page-subtitle">Explore market price action and technical indicators.</p></div>

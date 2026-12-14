@@ -1,0 +1,86 @@
+.premarket-page { color: var(--ink); }
+.premarket-heading { display: flex; margin-bottom: 26px; align-items: center; justify-content: space-between; gap: 24px; }
+.premarket-heading h1 { margin: 0; font-family: Manrope, sans-serif; font-size: clamp(27px, 3vw, 35px); letter-spacing: -1.2px; }
+.premarket-heading > div > p:last-child { margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.premarket-date { display: grid; min-width: 175px; gap: 8px; color: var(--muted); font-size: 10px; }
+.premarket-date input, .premarket-field :is(input, select, textarea) { width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--paper); font-family: inherit; font-size: 12px; }
+.premarket-date input:focus, .premarket-field :is(input, select, textarea):focus { outline: 2px solid var(--focus); outline-offset: 2px; }
+.premarket-form { min-width: 0; margin: 0; padding: 0; border: 0; }
+.premarket-card { min-width: 0; margin-bottom: 16px; padding: 23px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+.premarket-section-title { display: flex; margin-bottom: 20px; align-items: center; gap: 10px; }
+.premarket-section-title > span { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 7px; color: var(--green); background: var(--surface-soft); font-size: 9px; font-weight: 700; }
+.premarket-section-title h2 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 14px; font-weight: 700; }
+.premarket-market-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.premarket-two-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.premarket-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.premarket-field { display: grid; min-width: 0; align-content: start; gap: 8px; }
+.premarket-field > label { color: var(--ink); font-size: 11px; line-height: 1.5; }
+.premarket-field textarea { min-height: 90px; resize: vertical; line-height: 1.7; }
+.premarket-field :is(input, textarea)::placeholder { color: var(--muted); opacity: .85; }
+.premarket-field [aria-invalid='true'] { border-color: var(--negative); }
+.premarket-field-error { color: var(--negative); font-size: 10px; line-height: 1.5; }
+.premarket-decision { max-width: 250px; margin-bottom: 18px; }
+.premarket-save-bar { position: sticky; z-index: 5; bottom: 0; display: flex; min-height: 80px; padding: 17px 22px; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.premarket-save-bar > div { display: grid; gap: 6px; }
+.premarket-save-bar strong { color: var(--green); font-size: 11px; font-weight: 600; }
+.premarket-save-bar span { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.premarket-button { display: inline-flex; min-height: 41px; padding: 11px 17px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: var(--paper); font-family: inherit; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.premarket-button:hover:not(:disabled) { border-color: var(--focus); background: var(--surface-soft); }
+.premarket-button--primary { border-color: var(--green); color: var(--paper); background: var(--green); }
+.premarket-button--primary:hover:not(:disabled) { color: var(--paper); background: var(--green); filter: brightness(1.1); }
+.premarket-page :is(input, select, textarea, button):disabled { cursor: wait; opacity: .6; }
+.premarket-alert { display: flex; flex-wrap: wrap; margin-bottom: 18px; padding: 13px 16px; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--negative); border-radius: 8px; color: var(--negative); background: var(--paper); font-size: 12px; line-height: 1.6; }
+.premarket-loading { margin: 0 0 18px; color: var(--muted); font-size: 12px; }
+.premarket-save-bar > .premarket-save-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.saved-plan-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+.saved-plan-header h2 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 22px; letter-spacing: -.6px; }
+.saved-plan-intention { display: flex; flex-wrap: wrap; gap: 25px 45px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.saved-plan-intention > div { display: grid; gap: 8px; }
+.saved-plan-intention span { color: var(--muted); font-size: 10px; }
+.saved-plan-intention strong { color: var(--green); font-size: 18px; font-weight: 600; }
+.saved-plan-market { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+.saved-plan-market > div { padding: 15px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); }
+.saved-plan dt { color: var(--muted); font-size: 10px; line-height: 1.6; }
+.saved-plan dd { margin: 8px 0 0; color: var(--ink); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.saved-plan-market dd { display: flex; align-items: center; gap: 10px; }
+.saved-plan-market dd > span { color: var(--green); font-size: 18px; }
+.saved-plan-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.saved-plan h3 { margin: 0 0 12px; color: var(--ink); font-family: Manrope, sans-serif; font-size: 12px; font-weight: 700; }
+.saved-plan-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; }
+.saved-plan-notes { margin-top: 23px; padding-top: 20px; border-top: 1px solid var(--line); }
+.saved-plan-notes p { margin: 0; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.9; }
+.saved-plan-notes--events p { color: var(--muted); font-size: 12px; }
+.premarket-image-help { margin: 12px 0 16px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.premarket-image-picker { display: grid; gap: 10px; color: var(--ink); font-size: 11px; }
+.premarket-image-picker input { max-width: 100%; padding: 10px; border: 1px dashed var(--line); border-radius: 7px; color: var(--ink); background: var(--surface-soft); font-family: inherit; }
+.premarket-image-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 18px; }
+.premarket-image-gallery figure { min-width: 0; margin: 0; }
+.premarket-image-gallery img { display: block; width: 100%; height: 260px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--page); }
+.premarket-image-gallery a { display: block; border-radius: 8px; }
+.premarket-image-gallery figcaption { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-top: 9px; color: var(--muted); font-size: 11px; line-height: 1.6; overflow-wrap: anywhere; }
+.premarket-image-gallery figcaption span { min-width: 0; flex: 1; }
+@media (max-width: 1100px) {
+  .premarket-market-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .premarket-two-columns { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 760px) {
+  .premarket-image-gallery { grid-template-columns: 1fr; }
+  .saved-plan-details { grid-template-columns: 1fr; }
+  .premarket-heading { align-items: flex-start; gap: 16px; }
+  .premarket-heading > div > p:last-child { max-width: 210px; font-size: 11px; }
+  .premarket-card { padding: 18px; }
+  .premarket-save-bar { padding: 15px; }
+  .mobile-page-switch { max-width: 112px; font-family: inherit; }
+}
+@media (max-width: 420px) {
+  .saved-plan-market { grid-template-columns: 1fr; }
+  .saved-plan-header { flex-wrap: wrap; }
+  .premarket-save-actions > button { flex: 1; }
+  .mobile-brand strong { display: none; }
+  .premarket-heading { flex-direction: column; gap: 16px; }
+  .premarket-date { width: 100%; }
+  .premarket-heading > div > p:last-child { max-width: none; }
+  .premarket-market-grid, .premarket-fields { grid-template-columns: 1fr; gap: 15px; }
+  .premarket-save-bar { align-items: stretch; flex-direction: column; gap: 12px; }
+  .premarket-decision { max-width: none; }
+}

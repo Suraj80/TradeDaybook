@@ -1,0 +1,47 @@
+.analysis-tabs { display: flex; gap: 7px; padding-bottom: 17px; margin-bottom: 23px; border-bottom: 1px solid var(--line); }
+.analysis-tabs button { flex: 0 1 auto; min-height: 43px; padding: 11px 20px; border: 1px solid transparent; border-radius: 8px; color: var(--muted); background: transparent; font-family: inherit; font-size: 12px; font-weight: 600; }
+.analysis-tabs button:hover { background: var(--surface-soft); }
+.analysis-tabs button.is-active { color: var(--green); border-color: var(--line); background: var(--paper); }
+.analysis-tabs button:disabled { cursor: wait; opacity: .6; }
+.analysis-section-intro { margin-bottom: 20px; }
+.analysis-section-intro h2 { margin: 0 0 7px; color: var(--ink); font-family: Manrope, sans-serif; font-size: 21px; letter-spacing: -.5px; }
+.analysis-section-intro p, .analysis-help { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.analysis-help { margin: 12px 0 20px; }
+.analysis-reference h3, .analysis-card-heading h3, .analysis-setup-summary h3 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 13px; font-weight: 700; }
+.analysis-reference-values { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin: 18px 0 0; }
+.analysis-reference dt, .analysis-setup-values dt, .analysis-review-values dt { color: var(--muted); font-size: 10px; line-height: 1.7; }
+.analysis-reference dd, .analysis-setup-values dd, .analysis-review-values dd { margin: 7px 0 0; color: var(--ink); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.analysis-totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-bottom: 12px; }
+.analysis-totals > div { display: grid; align-content: start; gap: 12px; padding: 19px 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.analysis-totals span { color: var(--muted); font-size: 10px; }
+.analysis-totals strong { color: var(--ink); font-family: Manrope, sans-serif; font-size: 25px; font-weight: 700; overflow-wrap: anywhere; }
+.analysis-totals small { color: var(--muted); font-size: 10px; line-height: 1.7; }
+.analysis-card-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.analysis-card-heading > span { color: var(--muted); font-size: 11px; }
+.analysis-card-heading > span > strong { margin-left: 8px; color: var(--green); font-size: 14px; }
+.analysis-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+.analysis-field-wide { grid-column: 1 / -1; }
+.analysis-images { margin-top: 23px; padding-top: 20px; border-top: 1px solid var(--line); }
+.analysis-add-setup { margin-bottom: 20px; }
+.analysis-note { margin: 20px 0 0; }
+.analysis-note h4 { margin: 0 0 8px; color: var(--muted); font-size: 10px; font-weight: 500; }
+.analysis-note p { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.analysis-setup-values, .analysis-review-values { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.analysis-reference summary { color: var(--green); font-size: 12px; font-weight: 600; cursor: pointer; }
+.analysis-reference[open] summary { margin-bottom: 20px; }
+.analysis-reference .analysis-setup-summary:last-child { margin-bottom: 0; }
+@media (max-width: 1000px) {
+  .analysis-reference-values { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .analysis-setup-values, .analysis-review-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .analysis-tabs { gap: 4px; }
+  .analysis-tabs button { flex: 1; padding-right: 9px; padding-left: 9px; font-size: 11px; }
+}
+@media (max-width: 420px) {
+  .analysis-form-grid { grid-template-columns: 1fr; }
+  .analysis-reference-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .analysis-totals > div { padding: 15px; }
+  .analysis-totals strong { font-size: 21px; }
+  .analysis-totals small { font-size: 9px; }
+}

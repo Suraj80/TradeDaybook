@@ -2,7 +2,9 @@
 
 TradeDaybook is a personal trading journal for planning a trading day, recording trades, and reviewing execution. The product requirements are in [MARKET_WORKSPACE_PRD.md](MARKET_WORKSPACE_PRD.md).
 
-The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, and a static reference dashboard. The trading journal workflows below are planned, not yet implemented.
+The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, a static reference dashboard, TradingView charts, and a saved Gold Petal Analysis workspace.
+
+Open **Analysis** in the sidebar or mobile navigation to use **Pre-market**, **Trading Plan**, and **Post-market** for one selected IST trading date. Trading Plan supports multiple setups with manually entered expected profit and automatic setup counts and profit totals. Post-market supports a short daily review with manually entered net P&L. Each tab saves partial entries, displays a readable summary, and supports private chart images. **Day Overview** shows all three saved sections together, with the day's context, planned profit, actual result, notes, and chart images. Its links back to Analysis preserve the selected date. Detailed executed-trade logging, Nifty Options, and weekly reporting remain planned.
 
 ## Product workflow
 
