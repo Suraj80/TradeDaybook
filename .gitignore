@@ -1,0 +1,5 @@
+MARKET_WORKSPACE_PRD.md
+Backend/.env
+Backend/vendor/
+Frontend/node_modules/
+Frontend/dist/
