@@ -4,6 +4,7 @@ import TradingViewChart from './TradingViewChart'
 import ThemeToggle from './ThemeToggle'
 import AnalysisWorkspace from './AnalysisWorkspace'
 import DayOverview from './DayOverview'
+import GoldJournal from './GoldJournal'
 import { todayIst } from '../lib/premarket'
 
 const navigationItems = [
@@ -12,7 +13,7 @@ const navigationItems = [
   { label: 'Day Overview', icon: '▤', page: 'overview' },
   { label: 'Chart', icon: '⌁', page: 'chart' },
   { label: 'Calendar', icon: '▦' },
-  { label: 'Journal', icon: '≋' },
+  { label: 'Journal', icon: '≋', page: 'journal' },
   { label: 'Weekly review', icon: '⌁' },
   { label: 'Setup playbook', icon: '◇' },
 ]
@@ -34,7 +35,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
 
   function navigate(page, section = 'premarket') {
     if (page === activePage || premarketSaving) return
-    if (premarketDirty && !window.confirm('Discard unsaved analysis changes and leave this page?')) return
+    if (premarketDirty && !window.confirm('Discard unsaved changes and leave this page?')) return
     setPremarketDirty(false)
     if (page === 'premarket') setAnalysisStartTab(section)
     setActivePage(page)
@@ -43,7 +44,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
 
   function logout() {
     if (premarketSaving) return
-    if (premarketDirty && !window.confirm('Discard unsaved analysis changes and sign out?')) return
+    if (premarketDirty && !window.confirm('Discard unsaved changes and sign out?')) return
     onLogout()
   }
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
@@ -101,8 +102,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb">{!['premarket', 'overview'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></>}</div>
-          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Today</option><option value="premarket">Analysis</option><option value="overview">Day Overview</option><option value="chart">Chart</option></select>
+          <div className="breadcrumb">{!['premarket', 'overview', 'journal'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></>}</div>
+          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Today</option><option value="premarket">Analysis</option><option value="overview">Day Overview</option><option value="journal">Journal</option><option value="chart">Chart</option></select>
           <div className="topbar-actions">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <span className="date-label">{today}</span>
@@ -124,6 +125,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
             <AnalysisWorkspace date={selectedTradingDate} onDateChange={setSelectedTradingDate} initialTab={analysisStartTab} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'overview' ? (
             <DayOverview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenAnalysis={(section) => navigate('premarket', section)} />
+          ) : activePage === 'journal' ? (
+            <GoldJournal date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'chart' ? (
             <>
               <div className="page-title-row chart-page-title">

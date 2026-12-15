@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['gold_trading_setup_id', 'gold_postmarket_id', 'path', 'name', 'checksum'])]
+#[Fillable(['gold_trading_setup_id', 'gold_postmarket_id', 'gold_journal_trade_id', 'path', 'name', 'checksum'])]
 #[Hidden(['path', 'checksum'])]
 class GoldAnalysisImage extends Model
 {

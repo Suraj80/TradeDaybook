@@ -3,6 +3,7 @@
 namespace App;
 
 use App\Models\GoldAnalysisImage;
+use App\Models\GoldJournalTrade;
 use App\Models\GoldPostmarket;
 use App\Models\GoldTradingSetup;
 use Illuminate\Http\UploadedFile;
@@ -27,7 +28,7 @@ class GoldAnalysisUploads
         }
     }
 
-    public static function store(GoldTradingSetup|GoldPostmarket $parent, array $files, int $userId, array &$createdPaths): void
+    public static function store(GoldTradingSetup|GoldPostmarket|GoldJournalTrade $parent, array $files, int $userId, array &$createdPaths): void
     {
         foreach ($files as $file) {
             $checksum = hash_file('sha256', $file->getRealPath());

@@ -5,7 +5,7 @@ export function AnalysisField({ name, label, value, onChange, options, type = 't
   const id = 'analysis-' + name
   const attributes = { id, name, value: value ?? '', onChange: (event) => onChange(event.target.value), 'aria-invalid': Boolean(error), 'aria-describedby': error ? id + '-error' : undefined }
   return <div className="premarket-field"><label htmlFor={id}>{label}</label>
-    {options ? <select {...attributes}><option value="">Select…</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
+    {options ? <select {...attributes} {...props}><option value="">Select…</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select>
       : type === 'textarea' ? <textarea {...attributes} {...props} rows={rows} maxLength={5000} />
         : <input {...attributes} {...props} type={type} />}
     {error && <small className="premarket-field-error" id={id + '-error'}>{error}</small>}

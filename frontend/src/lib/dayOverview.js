@@ -1,10 +1,11 @@
 export function dayHeadline(premarket, tradingPlan, postmarket, hasErrors = false) {
   if (hasErrors) return 'Some sections could not be loaded. Retry to see the complete day.'
   if (postmarket?.saved_at) {
-    if (postmarket.activity === 'No trade') return 'No-trade day · review saved'
-    if (postmarket.activity === 'Traded') return 'Traded · review saved'
+    if ((postmarket.effective_activity ?? postmarket.activity) === 'No trade') return 'No-trade day · review saved'
+    if ((postmarket.effective_activity ?? postmarket.activity) === 'Traded') return 'Traded · review saved'
     return 'Review saved · activity not recorded'
   }
+  if (postmarket?.journal?.trade_count > 0) return 'Trades recorded · post-market review not saved'
   if (tradingPlan?.saved_at) return 'Trading plan saved · post-market review not saved'
   if (premarket?.saved_at) return 'Pre-market preparation saved · trading plan not saved'
   return 'No analysis saved for this date yet'

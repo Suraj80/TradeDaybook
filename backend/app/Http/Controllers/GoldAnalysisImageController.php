@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\GoldAnalysisImage;
+use App\Models\GoldJournalTrade;
 use App\Models\GoldPostmarket;
 use App\Models\GoldTradingPlan;
 use App\Models\GoldTradingSetup;
@@ -19,7 +20,8 @@ class GoldAnalysisImageController extends Controller
         $record = GoldAnalysisImage::query()->where(function (Builder $query) use ($owner): void {
             $query->whereIn('gold_trading_setup_id', GoldTradingSetup::query()->whereIn('gold_trading_plan_id',
                 GoldTradingPlan::query()->where('user_id', $owner)->select('id'))->select('id'))
-                ->orWhereIn('gold_postmarket_id', GoldPostmarket::query()->where('user_id', $owner)->select('id'));
+                ->orWhereIn('gold_postmarket_id', GoldPostmarket::query()->where('user_id', $owner)->select('id'))
+                ->orWhereIn('gold_journal_trade_id', GoldJournalTrade::query()->where('user_id', $owner)->select('id'));
         })->findOrFail($image);
         abort_unless(Storage::disk('local')->exists($record->path), 404);
 

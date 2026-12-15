@@ -5,6 +5,8 @@ import { dayHeadline, dayStatus, fullTradingDate } from '../lib/dayOverview'
 import PlanImageGallery from './PlanImageGallery'
 import './GoldPremarket.css'
 import './DayOverview.css'
+import { effectiveActivity, effectiveResult } from '../lib/journal'
+import { JournalTotals, JournalTradeCards } from './GoldJournal'
 
 const sections = [
   { key: 'premarket', label: 'Pre-market', number: '01', endpoint: 'gold-premarket' },
@@ -58,13 +60,14 @@ function DayOverviewContent({ date, onOpenAnalysis }) {
   const post = records.postmarket
   const summary = plan?.saved_at ? plan.summary : null
   const hasErrors = Object.keys(errors).length > 0
-  const knownResult = post?.saved_at && post.net_pnl !== null && post.net_pnl !== undefined && post.net_pnl !== ''
-  const resultTone = knownResult ? (Number(post.net_pnl) > 0 ? 'positive' : Number(post.net_pnl) < 0 ? 'negative' : 'neutral') : 'neutral'
+  const actualResult = effectiveResult(post)
+  const knownResult = actualResult !== null && actualResult !== undefined && actualResult !== ''
+  const resultTone = knownResult ? (Number(actualResult) > 0 ? 'positive' : Number(actualResult) < 0 ? 'negative' : 'neutral') : 'neutral'
   const stats = [
     ['Pre-market decision', errors.premarket ? 'Unavailable' : pre?.decision || 'Not recorded', pre?.bias ? pre.bias + ' bias' : 'Bias not recorded'],
     ['Expected trades', errors['trading-plan'] ? 'Unavailable' : summary ? summary.expected_trades : 'Not planned', 'One per nonempty setup'],
     ['Expected profit', errors['trading-plan'] ? 'Unavailable' : summary ? money(summary.expected_profit) : 'Not planned', summary?.profit_incomplete ? 'Incomplete · some amounts missing' : 'Planned · before charges'],
-    ['Actual net P&L', errors.postmarket ? 'Unavailable' : knownResult ? money(post.net_pnl) : 'Not recorded', post?.activity || 'Activity not recorded', resultTone],
+    ['Actual net P&L', errors.postmarket ? 'Unavailable' : knownResult ? money(actualResult) : 'Not recorded', post?.pnl_source === 'journal' ? `${post.journal.trade_count} trades · ${post.journal.provisional ? 'Incomplete results' : post.journal.open_count + ' open'}` : effectiveActivity(post) || 'Activity not recorded', resultTone],
     ['Plan adherence', errors.postmarket ? 'Unavailable' : post?.adherence || 'Not rated', post?.rating ? 'Self-rating ' + post.rating + '/10' : 'Self-rating not recorded'],
   ]
 
@@ -87,13 +90,13 @@ function DayOverviewContent({ date, onOpenAnalysis }) {
         return <section className={'overview-column overview-column--' + section.key} id={'overview-' + section.key} aria-labelledby={'overview-title-' + section.key} key={section.key}>
           <header className="overview-column-heading"><div><span>{section.number}</span><h2 id={'overview-title-' + section.key}>{section.label}</h2></div><span className={'overview-status ' + (saved && !errors[section.key] ? 'is-saved' : '')}>{status}</span></header>
           {errors[section.key] ? <div className="overview-empty"><p>{errors[section.key]}</p><button type="button" className="premarket-button" onClick={retry}>Retry</button></div>
-            : !saved ? <div className="overview-empty"><span aria-hidden="true">◇</span><h3>{section.label} not saved yet</h3><p>{section.key === 'premarket' ? 'Record the market context, key levels, and risk limits for this day.' : section.key === 'trading-plan' ? 'Add the setups you are considering and their expected profit.' : 'Record what happened, the actual result, and your next improvement.'}</p></div>
+            : !saved && !(section.key === 'postmarket' && record?.journal?.trade_count > 0) ? <div className="overview-empty"><span aria-hidden="true">◇</span><h3>{section.label} not saved yet</h3><p>{section.key === 'premarket' ? 'Record the market context, key levels, and risk limits for this day.' : section.key === 'trading-plan' ? 'Add the setups you are considering and their expected profit.' : 'Record what happened, the actual result, and your next improvement.'}</p></div>
               : section.key === 'premarket' ? <PremarketOverview data={record} /> : section.key === 'trading-plan' ? <TradingOverview data={record} /> : <PostmarketOverview data={record} />}
-          <button className="premarket-button overview-section-action" type="button" onClick={() => onOpenAnalysis(section.key)}>{saved ? 'Open' : 'Add'} {section.label.toLowerCase()} ↗</button>
+          <button className="premarket-button overview-section-action" type="button" onClick={() => onOpenAnalysis(section.key)}>{saved || errors[section.key] ? 'Open' : 'Add'} {section.label.toLowerCase()} ↗</button>
         </section>
       })}
     </div>
-    <p className="overview-footnote">Expected profit assumes all planned setups trade and reach their targets, before charges. Actual net P&L is the result you entered in Post-market.</p>
+    <p className="overview-footnote">Expected profit is the sum of planned amounts. Actual net P&amp;L comes from recorded closed Journal trades, or the manually entered daily result when there are no Journal trades.</p>
   </>
 }
 
@@ -136,9 +139,10 @@ function TradingOverview({ data }) {
 
 function PostmarketOverview({ data }) {
   return <div className="overview-column-content">
-    <div className="overview-review-activity"><span>Activity</span><strong>{data.activity || 'Not recorded'}</strong></div>
-    <OverviewValues values={[[ 'Actual net P&L', money(data.net_pnl)], ['Plan adherence', data.adherence || 'Not rated'], ['Self-rating', data.rating ? data.rating + '/10' : 'Not rated']]} />
-    {data.activity === 'No trade' && <OverviewNote title="No-trade reason">{data.no_trade_reason}</OverviewNote>}
+    <div className="overview-review-activity"><span>Activity</span><strong>{effectiveActivity(data) || 'Not recorded'}</strong></div>
+    {data.pnl_source === 'journal' && <><JournalTotals summary={data.journal} /><details><summary>Actual trades · {data.trades.length}</summary><JournalTradeCards trades={data.trades} /></details></>}
+    <OverviewValues values={[[ 'Actual net P&L', money(effectiveResult(data))], ['Plan adherence', data.adherence || 'Not rated'], ['Self-rating', data.rating ? data.rating + '/10' : 'Not rated']]} />
+    {effectiveActivity(data) === 'No trade' && <OverviewNote title="No-trade reason">{data.no_trade_reason}</OverviewNote>}
     <OverviewNote title="Daily review">{data.review_notes}</OverviewNote>
     <div className="overview-improvement"><OverviewNote title="One improvement for tomorrow">{data.next_improvement}</OverviewNote></div>
     <OverviewImages images={data.images} title="Review charts" />

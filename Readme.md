@@ -4,7 +4,9 @@ TradeDaybook is a personal trading journal for planning a trading day, recording
 
 The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, a static reference dashboard, TradingView charts, and a saved Gold Petal Analysis workspace.
 
-Open **Analysis** in the sidebar or mobile navigation to use **Pre-market**, **Trading Plan**, and **Post-market** for one selected IST trading date. Trading Plan supports multiple setups with manually entered expected profit and automatic setup counts and profit totals. Post-market supports a short daily review with manually entered net P&L. Each tab saves partial entries, displays a readable summary, and supports private chart images. **Day Overview** shows all three saved sections together, with the day's context, planned profit, actual result, notes, and chart images. Its links back to Analysis preserve the selected date. Detailed executed-trade logging, Nifty Options, and weekly reporting remain planned.
+Open **Analysis** in the sidebar or mobile navigation to use **Pre-market**, **Trading Plan**, and **Post-market** for one selected IST trading date. Trading Plan supports multiple setups with manually entered expected profit and automatic setup counts and profit totals. Each tab saves partial entries, displays a readable summary, and supports private chart images. **Journal** records Gold Petal executions, contract/expiry, IST entry and exit times, prices in ₹/g, lots, session, adherence, notes, and multiple private chart images. A linked setup is copied when saved so Plan vs. Actual retains its original values after the plan changes or is removed. Setup associations made with a plan saved after entry are labeled retrospective.
+
+Enter each closed trade's **net P&L manually, after all charges**. Optional charges are informational and are not subtracted again. Open positions are excluded from realized results; closed trades missing a net result make totals incomplete. Win rate uses closed trades with known results, including breakeven in the denominator. Post-market and **Day Overview** use these same Journal trades and totals. With no Journal trades, the previous manual daily P&L remains available. Existing manual daily results are preserved when Journal trades are added. Day Overview shows all three analysis sections together with the day's context, planned profit, actual trades, notes, and chart images. The selected trading date is shared across Analysis, Journal, and Day Overview. Nifty Options, automatic broker P&L calculations, and weekly reporting remain planned.
 
 ## Product workflow
 
@@ -75,4 +77,4 @@ Open the local URL printed by Vite (usually `http://localhost:5173`). Keep both 
 
 ## Product decisions still open
 
-Before implementing trade P&L, confirm how the broker represents Gold Petal lots and Nifty executed quantities. The PRD also leaves multiple fills and partial exits for a later decision; its initial workflow assumes one entry and one exit price per trade.
+Before automating P&L from prices and size, confirm how the broker represents Gold Petal lots and Nifty executed quantities. Net results are currently entered manually. The PRD also leaves multiple fills and partial exits for a later decision; the current manual workflow uses one entry and one exit price per trade.

@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\GoldAnalysisUploads;
+use App\GoldJournalSummary;
+use App\Http\Requests\SaveGoldJournalTradeRequest;
+use App\Http\Resources\GoldJournalTradeResource;
+use App\Http\Resources\GoldTradingPlanResource;
+use App\Models\GoldJournalTrade;
+use App\Models\GoldTradingPlan;
+use App\Models\GoldTradingSetup;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+
+class GoldJournalController extends Controller
+{
+    public function index(Request $request, string $date): JsonResponse
+    {
+        $this->validateRoute($date);
+        $trades = GoldJournalTrade::query()->where('user_id', $request->user()->id)->where('trading_date', $date)->with('images')->orderBy('entry_at')->orderBy('id')->get();
+
+        return response()->json(['data' => ['trading_date' => $date, 'trades' => GoldJournalTradeResource::collection($trades)->resolve($request), 'summary' => GoldJournalSummary::fromTrades($trades)]]);
+    }
+
+    public function show(Request $request, string $date, string $key): GoldJournalTradeResource
+    {
+        $this->validateRoute($date, $key);
+        $attributes = ['user_id' => $request->user()->id, 'trading_date' => $date, 'key' => $key];
+        $trade = GoldJournalTrade::query()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+
+        return $this->respond($request, $trade);
+    }
+
+    public function update(SaveGoldJournalTradeRequest $request, string $date, string $key): GoldJournalTradeResource
+    {
+        $this->validateRoute($date, $key);
+        $createdPaths = [];
+        try {
+            $trade = DB::transaction(function () use ($request, $date, $key, &$createdPaths): GoldJournalTrade {
+                User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+                $attributes = ['user_id' => $request->user()->id, 'trading_date' => $date, 'key' => $key];
+                $trade = GoldJournalTrade::query()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+                if (($trade->revision ?? 0) !== $request->integer('revision')) {
+                    throw ValidationException::withMessages(['revision' => 'This trade changed in another window. Reopen it from the Journal before saving.']);
+                }
+                $values = array_replace(array_fill_keys(GoldJournalTrade::FIELDS, null), $request->safe()->only(GoldJournalTrade::FIELDS));
+                $entry = CarbonImmutable::parse($request->input('entry_at'), 'Asia/Kolkata')->utc();
+                if ($values['setup_key'] !== $trade->setup_key || ! $trade->exists) {
+                    $snapshot = null;
+                    if ($values['setup_key'] !== null) {
+                        $plan = GoldTradingPlan::query()->where('user_id', $request->user()->id)->where('trading_date', $date)->first();
+                        $setup = $plan?->setups()->where('key', $values['setup_key'])->lockForUpdate()->first();
+                        if ($setup === null) {
+                            throw ValidationException::withMessages(['setup_key' => 'Choose a saved setup from this trading date or leave the trade unplanned.']);
+                        }
+                        $snapshot = ['key' => $setup->key, ...$setup->only(GoldTradingSetup::FIELDS), 'saved_at' => $setup->updated_at->toISOString(), 'captured_at' => now()->toISOString()];
+                    }
+                    $trade->planned_setup = $snapshot;
+                }
+                $trade->fill($values);
+                $trade->entry_at = $entry;
+                $trade->exit_at = $request->filled('exit_at') ? CarbonImmutable::parse($request->input('exit_at'), 'Asia/Kolkata')->utc() : null;
+                $trade->revision = ($trade->revision ?? 0) + 1;
+                $trade->save();
+                GoldAnalysisUploads::store($trade, $request->file('images', []), $request->user()->id, $createdPaths);
+
+                return $trade;
+            });
+        } catch (\Throwable $exception) {
+            Storage::disk('local')->delete($createdPaths);
+            throw $exception;
+        }
+
+        return $this->respond($request, $trade);
+    }
+
+    private function respond(Request $request, GoldJournalTrade $trade): GoldJournalTradeResource
+    {
+        if ($trade->exists) {
+            $trade->load('images');
+        } else {
+            $trade->setRelation('images', collect());
+        }
+        $plan = GoldTradingPlan::query()->where('user_id', $request->user()->id)->where('trading_date', $trade->trading_date)->with('setups.images')->first();
+
+        return GoldJournalTradeResource::make($trade)->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request)]);
+    }
+
+    private function validateRoute(string $date, ?string $key = null): void
+    {
+        validator(['trading_date' => $date, 'key' => $key], ['trading_date' => ['required', 'date_format:Y-m-d'], 'key' => ['nullable', 'uuid']])->validate();
+    }
+}
