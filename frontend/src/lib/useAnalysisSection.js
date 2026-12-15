@@ -17,6 +17,7 @@ export default function useAnalysisSection({ endpoint, normalize, encode, onDirt
   const [data, setData] = useState(() => normalize(null))
   const [record, setRecord] = useState(null)
   const [reference, setReference] = useState(null)
+  const [risk, setRisk] = useState(null)
   const [loading, setLoading] = useState(true)
   const [loaded, setLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -36,6 +37,7 @@ export default function useAnalysisSection({ endpoint, normalize, encode, onDirt
       setData(next)
       setRecord(response.data.data)
       setReference(response.data.reference ?? null)
+      setRisk(response.data.risk ?? null)
       setLoaded(true)
       setEditing(!response.data.data.saved_at)
       setError('')
@@ -95,6 +97,7 @@ export default function useAnalysisSection({ endpoint, normalize, encode, onDirt
       setData(next)
       setRecord(response.data.data)
       setReference(response.data.reference ?? null)
+      setRisk(response.data.risk ?? null)
       setEditing(false)
       setDirty(false)
       onDirtyChange(false)
@@ -128,5 +131,5 @@ export default function useAnalysisSection({ endpoint, normalize, encode, onDirt
     setAttempt((value) => value + 1)
   }
 
-  return { data, record, reference, loading, loaded, saving, dirty, editing, error, errors, update, save, cancel, retry, edit: () => setEditing(true) }
+  return { data, record, reference, risk, loading, loaded, saving, dirty, editing, error, errors, update, save, cancel, retry, edit: () => setEditing(true) }
 }

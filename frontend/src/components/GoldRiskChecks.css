@@ -1,0 +1,21 @@
+.gold-risk-checks { margin: 24px 0; padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.gold-risk-checks header h3 { margin: 0; color: var(--ink); font-family: Manrope, sans-serif; font-size: 16px; }
+.gold-risk-checks header p, .risk-check-footnote { color: var(--muted); font-size: 11px; line-height: 1.8; }
+.risk-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+.risk-check { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.risk-check--warning { border-color: var(--negative); }
+.risk-check-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.risk-check-heading h4 { margin: 0; font-size: 12px; }
+.risk-check-heading > span { color: var(--muted); font-size: 11px; font-weight: 600; }
+.risk-check--warning .risk-check-heading > span, .risk-incomplete { color: var(--negative); }
+.risk-check--positive .risk-check-heading > span { color: var(--positive); }
+.risk-check dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0 16px; }
+.risk-check dt { color: var(--muted); font-size: 10px; line-height: 1.7; }
+.risk-check dd { margin: 7px 0 0; color: var(--ink); font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.risk-check p { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.8; }
+.risk-check p.risk-incomplete { color: var(--negative); }
+.risk-check-footnote { margin: 16px 0 0; }
+.trade-lot-risk { margin: 16px 0 0; font-size: 11px; line-height: 1.8; }
+.trade-lot-risk--positive { color: var(--positive); }
+.trade-lot-risk--warning { color: var(--negative); padding: 12px 14px; border: 1px solid var(--negative); border-radius: 8px; }
+@media (max-width: 700px) { .gold-risk-checks { padding: 18px; } .risk-check-grid { grid-template-columns: 1fr; } }

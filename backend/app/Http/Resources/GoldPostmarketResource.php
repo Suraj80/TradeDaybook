@@ -10,7 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class GoldPostmarketResource extends JsonResource
 {
-    public function __construct(mixed $resource, private array $journal = [], private array $trades = [])
+    public function __construct(mixed $resource, private array $journal = [], private array $trades = [], private array $risk = [])
     {
         parent::__construct($resource);
     }
@@ -28,6 +28,7 @@ class GoldPostmarketResource extends JsonResource
             ...$values,
             'journal' => $this->journal,
             'trades' => $this->trades,
+            'risk' => $this->risk,
             'pnl_source' => ($this->journal['trade_count'] ?? 0) > 0 ? 'journal' : 'manual',
             'effective_net_pnl' => ($this->journal['trade_count'] ?? 0) > 0 ? $this->journal['net_pnl'] : $this->net_pnl,
             'effective_activity' => ($this->journal['trade_count'] ?? 0) > 0 ? 'Traded' : $this->activity,

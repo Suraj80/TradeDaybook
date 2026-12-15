@@ -10,6 +10,8 @@ Enter each closed trade's **net P&L manually, after all charges**. Optional char
 
 **Calendar** provides a monthly view and trading history for Gold Petal. Each saved date shows its planning/review status, recorded trade count, known net P&L, open positions, and incomplete results. Click any date to open Day Overview. Use the month picker, previous/next arrows, or Today to navigate. Calendar reads existing analysis and Journal records without creating or changing them.
 
+Journal and Post-market show **daily risk checks** against the selected date's current saved Pre-market maximum daily loss and maximum lots per trade. Checks distinguish within limits, reached/exceeded limits, missing limits, and incomplete results. Open trades do not contribute to realized P&L; missing closed-trade results keep the final loss check incomplete. Oversized trades are flagged individually, including while entering lots, and can still be saved for an accurate review. Editing a trade or the saved limits recalculates the warnings when the section is reopened or saved.
+
 ## Product workflow
 
 1. Open a trading date and choose Gold Petal, Nifty Options, or both.

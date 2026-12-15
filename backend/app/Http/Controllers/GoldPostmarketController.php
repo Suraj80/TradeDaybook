@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\GoldAnalysisUploads;
 use App\GoldJournalSummary;
+use App\GoldRiskChecks;
 use App\Http\Requests\SaveGoldPostmarketRequest;
 use App\Http\Resources\GoldJournalTradeResource;
 use App\Http\Resources\GoldPostmarketResource;
@@ -64,7 +65,7 @@ class GoldPostmarketController extends Controller
 
         $trades = GoldJournalTrade::query()->where('user_id', $request->user()->id)->where('trading_date', $review->trading_date)->with('images')->orderBy('entry_at')->orderBy('id')->get();
 
-        return GoldPostmarketResource::make($review, GoldJournalSummary::fromTrades($trades), GoldJournalTradeResource::collection($trades)->resolve($request))->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request)]);
+        return GoldPostmarketResource::make($review, GoldJournalSummary::fromTrades($trades), GoldJournalTradeResource::collection($trades)->resolve($request), GoldRiskChecks::forDay($request->user()->id, $review->trading_date, $trades, $review))->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request)]);
     }
 
     private function validateDate(string $date): void

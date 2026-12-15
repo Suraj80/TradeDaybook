@@ -5,6 +5,7 @@ import { money, price } from '../lib/analysis'
 import { currentIstDateTime, executionTime, normalizeTrade, retrospectiveSetup, tradeBody } from '../lib/journal'
 import { AnalysisFeedback, AnalysisField, AnalysisImages } from './AnalysisFields'
 import PlanImageGallery from './PlanImageGallery'
+import GoldRiskChecks, { TradeLotRisk } from './GoldRiskChecks'
 import './GoldPremarket.css'
 import './GoldJournal.css'
 
@@ -30,16 +31,17 @@ export function PlanActual({ trade }) {
   </section>
 }
 
-export function JournalTradeCards({ trades = [], onEdit, collapsible = false }) {
-  return <div className="journal-trades">{trades.map((trade, index) => <JournalTradeCard key={trade.key} trade={trade} index={index} onEdit={onEdit} collapsible={collapsible} />)}</div>
+export function JournalTradeCards({ trades = [], onEdit, collapsible = false, maxLots }) {
+  return <div className="journal-trades">{trades.map((trade, index) => <JournalTradeCard key={trade.key} trade={trade} index={index} onEdit={onEdit} collapsible={collapsible} maxLots={maxLots} />)}</div>
 }
 
-function JournalTradeCard({ trade, index, onEdit, collapsible }) {
+function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots }) {
   const [expanded, setExpanded] = useState(!collapsible)
   const detailsId = useId()
   return <article className="premarket-card journal-trade">
     <div className="analysis-card-heading"><div><p className="section-kicker">TRADE {index + 1} · {trade.status.toUpperCase()}</p><h3>{trade.side} · {trade.contract}</h3></div><div className="journal-trade-actions">{collapsible && <button type="button" className="journal-trade-toggle" aria-label={expanded ? 'Collapse trade' : 'Expand trade'} title={expanded ? 'Collapse trade' : 'Expand trade'} aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={expanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} /></svg></button>}{onEdit && <button type="button" className="premarket-button" onClick={() => onEdit(trade.key)}>View / edit</button>}</div></div>
     {collapsible && !expanded && <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Entry · IST', executionTime(trade.entry_at)], ['Lots', trade.lots], ['Adherence', trade.adherence || 'Not rated']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
+    {maxLots !== null && maxLots !== undefined && trade.lots > maxLots && <TradeLotRisk lots={trade.lots} limit={maxLots} />}
     <div id={detailsId} hidden={!expanded}>
     <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Entry · IST', executionTime(trade.entry_at)], ['Exit · IST', executionTime(trade.exit_at)], ['Lots', trade.lots], ['Session', trade.session || 'Not recorded'], ['Adherence', trade.adherence || 'Not rated'], ['Charges · included in net', money(trade.charges)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {!trade.planned_setup && <p className="analysis-help">Entry {price(trade.entry_price)} · Exit {price(trade.exit_price)} · Actual stop {price(trade.actual_stop)} ₹/g</p>}
@@ -64,8 +66,9 @@ function JournalList({ date, onSelect }) {
   return <>
     {error ? <div className="premarket-alert" role="alert">{error}<button type="button" className="premarket-button" onClick={() => setAttempt(attempt + 1)}>Retry</button></div> : !record ? <p role="status">Loading trades…</p> : <>
       <JournalTotals summary={record.summary} />
+      <GoldRiskChecks risk={record.risk} />
       <div className="analysis-card-heading journal-list-heading"><div><h2>Executed trades</h2><p className="analysis-help">Record one entry and one exit per trade. Open positions can be closed later.</p></div><button type="button" className="premarket-button premarket-button--primary" onClick={() => onSelect(crypto.randomUUID())}>+ Add trade</button></div>
-      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={onSelect} collapsible /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first Gold Petal trade, or review a no-trade day in Analysis.</p></div>}
+      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={onSelect} collapsible maxLots={record.risk?.max_lots} /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first Gold Petal trade, or review a no-trade day in Analysis.</p></div>}
     </>}
   </>
 }
@@ -98,14 +101,15 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
   return <>
     <button className="premarket-button journal-back" type="button" disabled={state.saving} onClick={onBack}>← All trades</button>
     <AnalysisFeedback state={state} />
-    {!state.loading && state.loaded && (!state.editing ? <><JournalTradeCards trades={[state.record]} /><button className="premarket-button premarket-button--primary" type="button" onClick={state.edit}>Edit trade</button></> : <form onSubmit={state.save}><fieldset className="premarket-form" disabled={state.saving}>
+    {!state.loading && state.loaded && <GoldRiskChecks risk={state.risk} editing={state.editing} />}
+    {!state.loading && state.loaded && (!state.editing ? <><JournalTradeCards trades={[state.record]} maxLots={state.risk?.max_lots} /><button className="premarket-button premarket-button--primary" type="button" onClick={state.edit}>Edit trade</button></> : <form onSubmit={state.save}><fieldset className="premarket-form" disabled={state.saving}>
       <section className="premarket-card"><h2>{state.record?.saved_at ? 'Edit trade' : 'New trade'}</h2><p className="analysis-help">Required fields use *. Leave both exit fields empty for an open position. Enter net P&amp;L after all charges; charges are recorded for reference and are not subtracted again.</p>
         <div className="premarket-field"><label htmlFor="journal-setup">Planned setup</label><select id="journal-setup" value={state.data.setup_key} onChange={(event) => change('setup_key', event.target.value)}><option value="">Unplanned</option>{setups.map((setup, index) => <option key={setup.key} value={setup.key}>Setup {index + 1} · {setup.side || 'Direction not set'} · {setup.trigger?.slice(0, 70) || 'No trigger'}</option>)}{state.record?.setup_key && !setups.some((setup) => setup.key === state.record.setup_key) && <option value={state.record.setup_key}>Original saved setup · removed from plan</option>}</select>{state.errors.setup_key && <small className="premarket-field-error">{state.errors.setup_key[0]}</small>}</div>
         <p className="analysis-help">Linking a setup keeps a copy of its values. Changing this selection replaces that copy when you save.</p>
         <div className="analysis-form-grid">{fields.map(([field, label, props]) => <div key={field} className={props.type === 'textarea' ? 'analysis-field-wide' : ''}><AnalysisField name={field} label={label} value={state.data[field]} onChange={(value) => {
           if (field === 'exit_at' && !value) state.update({ ...state.data, exit_at: '', exit_price: '', net_pnl: '' })
           else change(field, value)
-        }} error={state.errors[field]?.[0]} {...props} /></div>)}</div>
+        }} error={state.errors[field]?.[0]} {...props} />{field === 'lots' && <TradeLotRisk lots={state.data.lots} limit={state.risk?.max_lots} />}</div>)}</div>
       </section>
       {selected && <section className="premarket-card"><PlanActual trade={{ ...state.data, planned_setup: selected.saved_at ? selected : { ...selected, saved_at: state.reference.saved_at } }} /></section>}
       <section className="premarket-card"><h3>Trade chart images</h3><AnalysisImages images={state.data.images} pending={state.data.pendingImages} onChange={(files) => change('pendingImages', files)} /></section>

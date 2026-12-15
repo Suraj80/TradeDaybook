@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\GoldAnalysisUploads;
 use App\GoldJournalSummary;
+use App\GoldRiskChecks;
 use App\Http\Requests\SaveGoldJournalTradeRequest;
 use App\Http\Resources\GoldJournalTradeResource;
 use App\Http\Resources\GoldTradingPlanResource;
@@ -25,7 +26,7 @@ class GoldJournalController extends Controller
         $this->validateRoute($date);
         $trades = GoldJournalTrade::query()->where('user_id', $request->user()->id)->where('trading_date', $date)->with('images')->orderBy('entry_at')->orderBy('id')->get();
 
-        return response()->json(['data' => ['trading_date' => $date, 'trades' => GoldJournalTradeResource::collection($trades)->resolve($request), 'summary' => GoldJournalSummary::fromTrades($trades)]]);
+        return response()->json(['data' => ['trading_date' => $date, 'trades' => GoldJournalTradeResource::collection($trades)->resolve($request), 'summary' => GoldJournalSummary::fromTrades($trades), 'risk' => GoldRiskChecks::forDay($request->user()->id, $date, $trades)]]);
     }
 
     public function show(Request $request, string $date, string $key): GoldJournalTradeResource
@@ -89,7 +90,7 @@ class GoldJournalController extends Controller
         }
         $plan = GoldTradingPlan::query()->where('user_id', $request->user()->id)->where('trading_date', $trade->trading_date)->with('setups.images')->first();
 
-        return GoldJournalTradeResource::make($trade)->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request)]);
+        return GoldJournalTradeResource::make($trade)->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request), 'risk' => GoldRiskChecks::forDay($request->user()->id, $trade->trading_date)]);
     }
 
     private function validateRoute(string $date, ?string $key = null): void

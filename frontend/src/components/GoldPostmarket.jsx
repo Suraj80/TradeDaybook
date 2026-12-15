@@ -5,6 +5,7 @@ import { PlanTotals, SetupReadOnly } from './GoldTradingPlan'
 import PlanImageGallery from './PlanImageGallery'
 import { JournalTotals, JournalTradeCards } from './GoldJournal'
 import { effectiveActivity, effectiveResult } from '../lib/journal'
+import GoldRiskChecks from './GoldRiskChecks'
 
 function GoldPostmarket({ date, onDirtyChange, onSavingChange }) {
   const state = useAnalysisSection({ endpoint: '/api/gold-postmarket/' + date, normalize: normalizeReview, encode: reviewBody, onDirtyChange, onSavingChange })
@@ -28,7 +29,8 @@ function GoldPostmarket({ date, onDirtyChange, onSavingChange }) {
     <div className="analysis-section-intro"><h2>Post-market</h2><p>Review the day, record your actual result, and choose one improvement.</p></div>
     <AnalysisFeedback state={state} />
     {!state.loading && state.loaded && <>
-      {hasJournal && <><JournalTotals summary={state.record.journal} /><p className="analysis-help">Actual totals come from your Journal trades. Edit a trade in Journal to update them. Older manual daily results remain stored separately.</p><details className="premarket-card analysis-reference"><summary>Actual trades · {state.record.trades.length}</summary><JournalTradeCards trades={state.record.trades} /></details></>}
+      <GoldRiskChecks risk={state.record.risk} editing={state.editing} />
+      {hasJournal && <><JournalTotals summary={state.record.journal} /><p className="analysis-help">Actual totals come from your Journal trades. Edit a trade in Journal to update them. Older manual daily results remain stored separately.</p><details className="premarket-card analysis-reference"><summary>Actual trades · {state.record.trades.length}</summary><JournalTradeCards trades={state.record.trades} maxLots={state.record.risk?.max_lots} /></details></>}
       <details className="premarket-card analysis-reference"><summary>Saved trading plan for this date</summary>{state.reference ? <><PlanTotals summary={state.reference.summary} />{state.reference.setups.map((setup, index) => <SetupReadOnly key={setup.key} setup={setup} index={index} showImages={false} />)}</> : <p className="analysis-help">No trading plan saved for this date. You can still review the day.</p>}</details>
       {!state.editing ? <section className="premarket-card">
         <div className="analysis-card-heading"><h3>Saved daily review</h3><button type="button" className="premarket-button" onClick={state.edit}>Edit review</button></div>
