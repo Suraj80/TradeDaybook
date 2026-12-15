@@ -31,6 +31,16 @@
 .calendar-result--neutral { color: var(--ink); }
 .calendar-trade-count { color: var(--muted); font-size: 10px; }
 .calendar-statuses { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.calendar-statuses--compact { gap: 7px; }
+.calendar-status-mark { display: inline-grid; place-items: center; flex-shrink: 0; width: 20px; height: 20px; border: 1px solid currentColor; border-radius: 50%; color: var(--muted); }
+.calendar-status-mark--planned { color: #507dba; }
+.calendar-status-mark--traded { color: #a97727; }
+.calendar-status-mark--reviewed { color: var(--positive); }
+.calendar-status-mark--no-trade { border-style: dashed; }
+:root[data-theme='dark'] .calendar-status-mark--planned { color: #9cbdf1; }
+:root[data-theme='dark'] .calendar-status-mark--traded { color: #e4bc73; }
+.calendar-status-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 0 22px 20px; }
+.calendar-status-legend > span { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
 .calendar-status { display: inline-block; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); background: var(--surface-soft); font-size: 9px; line-height: 1.2; }
 .calendar-status--reviewed { color: var(--green); }
 .calendar-status--traded { color: var(--ink); }

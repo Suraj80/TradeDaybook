@@ -9,6 +9,7 @@ use App\Http\Controllers\GoldPostmarketController;
 use App\Http\Controllers\GoldPremarketController;
 use App\Http\Controllers\GoldPremarketImageController;
 use App\Http\Controllers\GoldTradingPlanController;
+use App\Http\Controllers\GoldWeeklyReviewController;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,6 +27,9 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/gold-weekly-review/{week}/report', [GoldWeeklyReviewController::class, 'report']);
+    Route::get('/gold-weekly-review/{week}', [GoldWeeklyReviewController::class, 'show']);
+    Route::put('/gold-weekly-review/{week}', [GoldWeeklyReviewController::class, 'update']);
     Route::get('/gold-playbook', [GoldPlaybookController::class, 'index']);
     Route::get('/gold-playbook/{key}', [GoldPlaybookController::class, 'show']);
     Route::put('/gold-playbook/{key}', [GoldPlaybookController::class, 'update']);

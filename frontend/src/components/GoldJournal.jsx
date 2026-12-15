@@ -130,8 +130,8 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
   </>
 }
 
-export default function GoldJournal({ date, onDateChange, onDirtyChange, onSavingChange }) {
-  const [tradeKey, setTradeKey] = useState(null)
+export default function GoldJournal({ date, initialTradeKey = null, onDateChange, onDirtyChange, onSavingChange }) {
+  const [tradeKey, setTradeKey] = useState(initialTradeKey)
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   function guard(action) {

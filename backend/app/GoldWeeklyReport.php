@@ -1,0 +1,83 @@
+<?php
+
+namespace App;
+
+use App\Models\GoldJournalTrade;
+use App\Models\GoldPostmarket;
+use App\Models\GoldPremarket;
+use App\Models\GoldTradingPlan;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
+
+class GoldWeeklyReport
+{
+    public static function build(int $owner, CarbonImmutable $start, array $filters): array
+    {
+        $range = [$start->format('Y-m-d'), $start->addDays(6)->format('Y-m-d')];
+        $all = GoldJournalTrade::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->orderBy('trading_date')->orderBy('entry_at')->orderBy('id')->get();
+        $reviews = GoldPostmarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->keyBy('trading_date');
+        $planned = GoldPremarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date')
+            ->merge(GoldTradingPlan::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date'));
+        $options = $all->map(fn (GoldJournalTrade $trade): array => self::setup($trade))->unique('id')->sortBy('label')->values();
+        if (! empty($filters['setup']) && ! $options->contains('id', $filters['setup'])) {
+            throw ValidationException::withMessages(['setup' => 'Choose a setup recorded in this week.']);
+        }
+        $trades = $all->filter(fn (GoldJournalTrade $trade): bool => (empty($filters['session']) || ($trade->session ?? 'Unspecified') === $filters['session']) &&
+            (empty($filters['adherence']) || self::adherence($trade) === $filters['adherence']) &&
+            (empty($filters['setup']) || self::setup($trade)['id'] === $filters['setup']))->values();
+        $counts = [];
+        foreach (['Followed', 'Partially followed', 'Broke plan', 'Unplanned', 'Unrated'] as $label) {
+            $counts[$label] = $trades->filter(fn (GoldJournalTrade $trade): bool => self::adherence($trade) === $label)->count();
+        }
+        $rated = $counts['Followed'] + $counts['Partially followed'] + $counts['Broke plan'];
+        $days = collect(range(0, 6))->map(function (int $offset) use ($start, $all, $trades, $reviews, $planned): array {
+            $date = $start->addDays($offset)->format('Y-m-d');
+            $allDay = $all->where('trading_date', $date);
+            $review = $reviews->get($date);
+            $noTrade = $allDay->isEmpty() && $review?->activity === 'No trade';
+
+            return ['trading_date' => $date, 'reviewed' => $review !== null, 'no_trade' => $noTrade,
+                'status' => $noTrade ? 'No trade' : ($review !== null ? 'Reviewed' : ($allDay->isNotEmpty() ? 'Traded' : ($planned->contains($date) ? 'Planned' : 'No entries'))),
+                'total_trades' => $allDay->count(), 'summary' => GoldJournalSummary::fromTrades($trades->where('trading_date', $date)),
+                'manual_daily_pnl' => $allDay->isEmpty() ? $review?->net_pnl : null];
+        });
+
+        return ['week_start' => $range[0], 'week_end' => $range[1], 'summary' => GoldJournalSummary::fromTrades($trades),
+            'coverage' => ['reviewed_days' => $days->where('reviewed', true)->count(), 'no_trade_days' => $days->where('no_trade', true)->count()],
+            'adherence' => ['counts' => $counts, 'rated_count' => $rated, 'rate' => $rated === 0 ? null : round(100 * $counts['Followed'] / $rated, 1)],
+            'sessions' => self::groups($trades, fn (GoldJournalTrade $trade): string => $trade->session ?? 'Unspecified'),
+            'adherence_results' => self::groups($trades, fn (GoldJournalTrade $trade): string => self::adherence($trade)),
+            'setups' => $trades->groupBy(fn (GoldJournalTrade $trade): string => self::setup($trade)['id'])->map(fn (Collection $group, string $id): array => ['id' => $id, 'label' => self::setup($group->first())['label'], 'summary' => GoldJournalSummary::fromTrades($group)])->values(),
+            'setup_options' => $options, 'days' => $days,
+            'trades' => $trades->map(fn (GoldJournalTrade $trade): array => ['key' => $trade->key, 'trading_date' => $trade->trading_date, 'contract' => $trade->contract, 'side' => $trade->side,
+                'entry_at' => $trade->entry_at->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'), 'status' => $trade->exit_at === null ? 'Open' : 'Closed', 'net_pnl' => $trade->exit_at === null ? null : $trade->net_pnl,
+                'session' => $trade->session ?? 'Unspecified', 'adherence' => self::adherence($trade), 'setup' => self::setup($trade)['label']])];
+    }
+
+    private static function adherence(GoldJournalTrade $trade): string
+    {
+        if ($trade->setup_key === null || $trade->planned_setup === null || $trade->adherence === 'No plan') {
+            return 'Unplanned';
+        }
+
+        return in_array($trade->adherence, ['Followed', 'Partially followed', 'Broke plan'], true) ? $trade->adherence : 'Unrated';
+    }
+
+    private static function setup(GoldJournalTrade $trade): array
+    {
+        if ($trade->playbook_key !== null) {
+            return ['id' => 'playbook:'.$trade->playbook_key, 'label' => $trade->playbook_setup['name'] ?? 'Playbook setup'];
+        }
+        if ($trade->setup_key !== null) {
+            return ['id' => 'plan:'.$trade->trading_date.':'.$trade->setup_key, 'label' => 'Daily setup · '.$trade->trading_date.' · '.($trade->planned_setup['trigger'] ?? $trade->planned_setup['side'] ?? 'Untitled')];
+        }
+
+        return ['id' => 'unlinked', 'label' => 'No setup linked'];
+    }
+
+    private static function groups(Collection $trades, callable $key): Collection
+    {
+        return $trades->groupBy($key)->map(fn (Collection $group, string $label): array => ['label' => $label, 'summary' => GoldJournalSummary::fromTrades($group)])->values();
+    }
+}

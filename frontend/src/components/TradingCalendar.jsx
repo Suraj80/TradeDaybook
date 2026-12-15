@@ -8,7 +8,13 @@ import './TradingCalendar.css'
 
 const statusClass = (status) => status.toLowerCase().replace(' ', '-')
 
-function DayStatuses({ statuses }) {
+function StatusMark({ status }) {
+  const paths = { Planned: 'm12 3 9 9-9 9-9-9 9-9', Traded: 'M8 20V4m-4 4 4-4 4 4m4-4v16m-4-4 4 4 4-4', Reviewed: 'm5 12 4 4L19 6', 'No trade': 'M6 12h12' }
+  return <span className={'calendar-status-mark calendar-status-mark--' + statusClass(status)} title={status} aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={paths[status]} /></svg></span>
+}
+
+function DayStatuses({ statuses, compact = false }) {
+  if (compact) return <span className="calendar-statuses calendar-statuses--compact" role="img" aria-label={statuses.join(', ')}>{statuses.map((status) => <StatusMark key={status} status={status} />)}</span>
   return <span className="calendar-statuses">{statuses.map((status) => <span key={status} className={'calendar-status calendar-status--' + statusClass(status)}>{status}</span>)}</span>
 }
 
@@ -41,6 +47,7 @@ function CalendarMonth({ month, selectedDate, today, onOpenDay }) {
     </div>
     <section className="calendar-board" aria-label={monthTitle(month) + ' trading calendar'}>
       <div className="calendar-board-heading"><h2>{monthTitle(month)}</h2><span>Click a day to open Day Overview <span aria-hidden="true">↗</span></span></div>
+      <div className="calendar-status-legend" aria-label="Calendar status legend">{['Planned', 'Traded', 'Reviewed', 'No trade'].map((status) => <span key={status}><StatusMark status={status} />{status}</span>)}</div>
       <p className="calendar-swipe-hint">Swipe across to view the full calendar.</p>
       <div className="calendar-scroll"><div className="calendar-grid">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day) => <div key={day} className="calendar-weekday">{day}</div>)}
@@ -53,7 +60,7 @@ function CalendarMonth({ month, selectedDate, today, onOpenDay }) {
           const label = [fullTradingDate(date), isToday ? 'Today' : '', day?.statuses.join(', ') || 'No entries', day ? day.trade_count + ' recorded trades' : '', result !== null && result !== undefined ? money(result) : '', day ? dayResultNote(day) : '', 'Open Day Overview'].filter(Boolean).join('. ')
           return <button key={date} type="button" className={'calendar-day' + (isToday ? ' is-today' : '') + (isSelected ? ' is-selected' : '') + (day ? ' has-entries' : '')} onClick={() => onOpenDay(date)} aria-label={label} aria-current={isToday ? 'date' : undefined}>
             <span className="calendar-day-top"><span className="calendar-day-number">{Number(date.slice(-2))}</span>{isToday && <span className="calendar-today-label">Today</span>}</span>
-            {day ? <><strong className={'calendar-day-result calendar-result--' + resultTone(result)}>{result === null ? '—' : money(result)}</strong><span className="calendar-trade-count">{day.trade_count} trades{day.open_count ? ' · ' + day.open_count + ' open' : ''}</span><DayStatuses statuses={day.statuses} /><small className={day.provisional ? 'calendar-incomplete' : 'calendar-day-note'}>{dayResultNote(day)}</small></> : <span className="calendar-no-entry">No entries</span>}
+            {day ? <><strong className={'calendar-day-result calendar-result--' + resultTone(result)}>{result === null ? '—' : money(result)}</strong><span className="calendar-trade-count">{day.trade_count} trades{day.open_count ? ' · ' + day.open_count + ' open' : ''}</span><DayStatuses statuses={day.statuses} compact /><small className={day.provisional ? 'calendar-incomplete' : 'calendar-day-note'}>{dayResultNote(day)}</small></> : <span className="calendar-no-entry">No entries</span>}
           </button>
         })}
       </div></div>

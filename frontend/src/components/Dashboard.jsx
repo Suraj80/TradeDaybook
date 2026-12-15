@@ -7,6 +7,7 @@ import DayOverview from './DayOverview'
 import GoldJournal from './GoldJournal'
 import TradingCalendar from './TradingCalendar'
 import GoldPlaybook from './GoldPlaybook'
+import GoldWeeklyReview from './GoldWeeklyReview'
 import { todayIst } from '../lib/premarket'
 
 const navigationItems = [
@@ -14,7 +15,7 @@ const navigationItems = [
   { label: 'Analysis', icon: '◇', page: 'premarket' },
   { label: 'Calendar', icon: '▦', page: 'calendar' },
   { label: 'Journal', icon: '≋', page: 'journal' },
-  { label: 'Weekly review', icon: '⌁' },
+  { label: 'Weekly review', icon: '⌁', page: 'weekly' },
   { label: 'Setup playbook', icon: '◇', page: 'playbook' },
 ]
 
@@ -32,14 +33,17 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
   const [premarketSaving, setPremarketSaving] = useState(false)
   const [selectedTradingDate, setSelectedTradingDate] = useState(todayIst)
   const [analysisStartTab, setAnalysisStartTab] = useState('premarket')
+  const [journalStartKey, setJournalStartKey] = useState(null)
 
-  function navigate(page, section = 'premarket') {
-    if (page === activePage || premarketSaving) return
-    if (premarketDirty && !window.confirm('Discard unsaved changes and leave this page?')) return
+  function navigate(page, section = 'premarket', tradeKey = null) {
+    if (page === activePage || premarketSaving) return false
+    if (premarketDirty && !window.confirm('Discard unsaved changes and leave this page?')) return false
     setPremarketDirty(false)
     if (page === 'premarket') setAnalysisStartTab(section)
+    if (page === 'journal') setJournalStartKey(tradeKey)
     setActivePage(page)
     window.scrollTo({ top: 0 })
+    return true
   }
 
   function logout() {
@@ -102,8 +106,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar', 'playbook'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
-          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option><option value="playbook">Setup Playbook</option></select>
+          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar', 'playbook', 'weekly'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
+          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option><option value="playbook">Setup Playbook</option><option value="weekly">Weekly Review</option></select>
           <div className="topbar-actions">
             <button type="button" className="chart-shortcut" aria-label="Open TradingView chart" title="Open chart" aria-current={activePage === 'chart' ? 'page' : undefined} disabled={premarketSaving} onClick={() => navigate('chart')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-5 4 3 6-7" /></svg><span>Chart</span>
@@ -132,11 +136,13 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
               <DayOverview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenAnalysis={(section) => navigate('premarket', section)} />
             </>
           ) : activePage === 'journal' ? (
-            <GoldJournal date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
+            <GoldJournal date={selectedTradingDate} initialTradeKey={journalStartKey} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'calendar' ? (
             <TradingCalendar date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenDay={(date) => { setSelectedTradingDate(date); navigate('overview') }} />
           ) : activePage === 'playbook' ? (
             <GoldPlaybook onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
+          ) : activePage === 'weekly' ? (
+            <GoldWeeklyReview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} onOpenTrade={(date, key) => { if (navigate('journal', 'premarket', key)) setSelectedTradingDate(date) }} onOpenCalendar={(date) => { if (navigate('calendar')) setSelectedTradingDate(date) }} />
           ) : activePage === 'chart' ? (
             <>
               <div className="page-title-row chart-page-title">

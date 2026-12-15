@@ -14,6 +14,8 @@ Journal and Post-market show **daily risk checks** against the selected date's c
 
 **Setup Playbook** is a reusable Gold Petal setup library. Save a setup name, entry conditions, stop-loss/invalidation rule, exit approach, and multiple private example charts. Search names and rules, reopen saved setups, and edit them. Journal offers an optional playbook selection alongside the daily planned setup. Each trade stores a copy of its chosen playbook rules and example-image references, so subsequent library edits do not change that trade's review. Existing trades and unlinked trades remain supported.
 
+**Weekly Review** covers Monday–Sunday in IST. It shows Journal-based weekly net P&L, trade counts, win rate, daily results, session/setup/adherence breakdowns, and reviewed/no-trade day counts. Filter by session, setup, or adherence, then open a matching trade directly in Journal. Daily links open Calendar. Open positions are excluded from realized results and missing closed-trade P&L marks totals incomplete. Older manual daily totals appear separately and do not contribute to Journal-based weekly statistics. Adherence uses fully followed divided by rated trades with a daily plan; unplanned and unrated trades remain separate. Save editable reflections about what went well, what to improve, and one next-week action. Filters do not replace or discard reflection drafts.
+
 ## Product workflow
 
 1. Open a trading date and choose Gold Petal, Nifty Options, or both.
