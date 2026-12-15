@@ -41,6 +41,7 @@ class SaveGoldJournalTradeRequest extends FormRequest
             'adherence' => ['nullable', 'in:Followed,Partially followed,Broke plan,No plan'],
             'notes' => ['nullable', 'string', 'max:5000'],
             'setup_key' => ['nullable', 'uuid'],
+            'playbook_key' => ['sometimes', 'nullable', 'uuid'],
             ...GoldAnalysisUploads::rules('images'),
         ];
     }

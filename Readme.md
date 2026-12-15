@@ -12,6 +12,8 @@ Enter each closed trade's **net P&L manually, after all charges**. Optional char
 
 Journal and Post-market show **daily risk checks** against the selected date's current saved Pre-market maximum daily loss and maximum lots per trade. Checks distinguish within limits, reached/exceeded limits, missing limits, and incomplete results. Open trades do not contribute to realized P&L; missing closed-trade results keep the final loss check incomplete. Oversized trades are flagged individually, including while entering lots, and can still be saved for an accurate review. Editing a trade or the saved limits recalculates the warnings when the section is reopened or saved.
 
+**Setup Playbook** is a reusable Gold Petal setup library. Save a setup name, entry conditions, stop-loss/invalidation rule, exit approach, and multiple private example charts. Search names and rules, reopen saved setups, and edit them. Journal offers an optional playbook selection alongside the daily planned setup. Each trade stores a copy of its chosen playbook rules and example-image references, so subsequent library edits do not change that trade's review. Existing trades and unlinked trades remain supported.
+
 ## Product workflow
 
 1. Open a trading date and choose Gold Petal, Nifty Options, or both.

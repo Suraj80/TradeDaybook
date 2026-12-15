@@ -92,6 +92,10 @@
 .dashboard-topbar { position: sticky; z-index: 20; top: 0; display: flex; height: 64px; padding: 0 34px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); background: #fff; }
 .breadcrumb { display: flex; align-items: center; gap: 10px; color: #929b93; font-size: 10px; }.breadcrumb strong { color: #536257; font-weight: 600; }.breadcrumb-divider { color: #ccd2cb; }
 .topbar-actions { display: flex; align-items: center; gap: 15px; }.date-label { color: #838d85; font-size: 10px; }.user-avatar { width: 29px; height: 29px; cursor: pointer; }
+.chart-shortcut { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--green); background: var(--paper); font-size: 11px; font-weight: 600; }
+.chart-shortcut:hover:not(:disabled), .chart-shortcut[aria-current='page'] { background: var(--surface-soft); border-color: var(--focus); }
+.chart-shortcut:disabled { opacity: .5; cursor: wait; }
+@media (max-width: 760px) { .chart-shortcut { width: 32px; min-height: 32px; padding: 6px; } .chart-shortcut > span { display: none; } }
 .profile-menu { position: relative; display: flex; align-items: center; }
 .profile-menu .user-avatar { padding: 0; font-family: inherit; }
 .profile-menu-dropdown { position: absolute; z-index: 30; top: calc(100% + 6px); right: 0; display: none; width: 176px; padding: 8px; border: 1px solid #e7ece6; border-radius: 9px; background: #fff; box-shadow: 0 12px 28px #1d29241a; }

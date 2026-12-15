@@ -6,16 +6,16 @@ import AnalysisWorkspace from './AnalysisWorkspace'
 import DayOverview from './DayOverview'
 import GoldJournal from './GoldJournal'
 import TradingCalendar from './TradingCalendar'
+import GoldPlaybook from './GoldPlaybook'
 import { todayIst } from '../lib/premarket'
 
 const navigationItems = [
   { label: 'Dashboard', icon: '◷', page: 'today' },
   { label: 'Analysis', icon: '◇', page: 'premarket' },
-  { label: 'Chart', icon: '⌁', page: 'chart' },
   { label: 'Calendar', icon: '▦', page: 'calendar' },
   { label: 'Journal', icon: '≋', page: 'journal' },
   { label: 'Weekly review', icon: '⌁' },
-  { label: 'Setup playbook', icon: '◇' },
+  { label: 'Setup playbook', icon: '◇', page: 'playbook' },
 ]
 
 const recentTrades = [
@@ -102,9 +102,12 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
-          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option></select>
+          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar', 'playbook'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
+          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option><option value="playbook">Setup Playbook</option></select>
           <div className="topbar-actions">
+            <button type="button" className="chart-shortcut" aria-label="Open TradingView chart" title="Open chart" aria-current={activePage === 'chart' ? 'page' : undefined} disabled={premarketSaving} onClick={() => navigate('chart')}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14l4-5 4 3 6-7" /></svg><span>Chart</span>
+            </button>
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <span className="date-label">{today}</span>
             <div className={`profile-menu ${isProfileMenuOpen ? 'profile-menu--open' : ''}`} onMouseLeave={() => setIsProfileMenuOpen(false)}>
@@ -132,6 +135,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
             <GoldJournal date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'calendar' ? (
             <TradingCalendar date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenDay={(date) => { setSelectedTradingDate(date); navigate('overview') }} />
+          ) : activePage === 'playbook' ? (
+            <GoldPlaybook onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'chart' ? (
             <>
               <div className="page-title-row chart-page-title">

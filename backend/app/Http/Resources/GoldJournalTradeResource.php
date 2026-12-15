@@ -26,6 +26,7 @@ class GoldJournalTradeResource extends JsonResource
             'entry_at' => $this->entry_at?->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'),
             'exit_at' => $this->exit_at?->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'),
             'status' => $this->exit_at === null ? 'Open' : 'Closed', 'planned_setup' => $this->planned_setup,
+            'playbook_setup' => $this->playbook_setup,
             'saved_at' => $this->updated_at?->toISOString(),
             'images' => $this->images->map(fn (GoldAnalysisImage $image): array => GoldAnalysisUploads::serialize($image))];
     }

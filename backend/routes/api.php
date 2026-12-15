@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoldAnalysisImageController;
 use App\Http\Controllers\GoldCalendarController;
 use App\Http\Controllers\GoldJournalController;
+use App\Http\Controllers\GoldPlaybookController;
 use App\Http\Controllers\GoldPostmarketController;
 use App\Http\Controllers\GoldPremarketController;
 use App\Http\Controllers\GoldPremarketImageController;
@@ -25,6 +26,9 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/gold-playbook', [GoldPlaybookController::class, 'index']);
+    Route::get('/gold-playbook/{key}', [GoldPlaybookController::class, 'show']);
+    Route::put('/gold-playbook/{key}', [GoldPlaybookController::class, 'update']);
     Route::get('/gold-calendar/{month}', [GoldCalendarController::class, 'index']);
     Route::get('/gold-journal/{date}', [GoldJournalController::class, 'index']);
     Route::get('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'show']);

@@ -7,8 +7,10 @@ use App\GoldJournalSummary;
 use App\GoldRiskChecks;
 use App\Http\Requests\SaveGoldJournalTradeRequest;
 use App\Http\Resources\GoldJournalTradeResource;
+use App\Http\Resources\GoldPlaybookSetupResource;
 use App\Http\Resources\GoldTradingPlanResource;
 use App\Models\GoldJournalTrade;
+use App\Models\GoldPlaybookSetup;
 use App\Models\GoldTradingPlan;
 use App\Models\GoldTradingSetup;
 use App\Models\User;
@@ -51,6 +53,9 @@ class GoldJournalController extends Controller
                     throw ValidationException::withMessages(['revision' => 'This trade changed in another window. Reopen it from the Journal before saving.']);
                 }
                 $values = array_replace(array_fill_keys(GoldJournalTrade::FIELDS, null), $request->safe()->only(GoldJournalTrade::FIELDS));
+                if (! $request->has('playbook_key')) {
+                    $values['playbook_key'] = $trade->playbook_key;
+                }
                 $entry = CarbonImmutable::parse($request->input('entry_at'), 'Asia/Kolkata')->utc();
                 if ($values['setup_key'] !== $trade->setup_key || ! $trade->exists) {
                     $snapshot = null;
@@ -63,6 +68,18 @@ class GoldJournalController extends Controller
                         $snapshot = ['key' => $setup->key, ...$setup->only(GoldTradingSetup::FIELDS), 'saved_at' => $setup->updated_at->toISOString(), 'captured_at' => now()->toISOString()];
                     }
                     $trade->planned_setup = $snapshot;
+                }
+                if ($values['playbook_key'] !== $trade->playbook_key || ! $trade->exists) {
+                    $snapshot = null;
+                    if ($values['playbook_key'] !== null) {
+                        $setup = GoldPlaybookSetup::query()->where('user_id', $request->user()->id)->where('key', $values['playbook_key'])->lockForUpdate()->first();
+                        if ($setup === null) {
+                            throw ValidationException::withMessages(['playbook_key' => 'Choose a setup from your playbook or leave the playbook link empty.']);
+                        }
+                        $setup->load('images');
+                        $snapshot = [...GoldPlaybookSetupResource::make($setup)->resolve($request), 'captured_at' => now()->toISOString()];
+                    }
+                    $trade->playbook_setup = $snapshot;
                 }
                 $trade->fill($values);
                 $trade->entry_at = $entry;
@@ -90,7 +107,9 @@ class GoldJournalController extends Controller
         }
         $plan = GoldTradingPlan::query()->where('user_id', $request->user()->id)->where('trading_date', $trade->trading_date)->with('setups.images')->first();
 
-        return GoldJournalTradeResource::make($trade)->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request), 'risk' => GoldRiskChecks::forDay($request->user()->id, $trade->trading_date)]);
+        $playbook = GoldPlaybookSetup::query()->where('user_id', $request->user()->id)->with('images')->orderBy('name')->orderBy('id')->get();
+
+        return GoldJournalTradeResource::make($trade)->additional(['reference' => $plan === null ? null : GoldTradingPlanResource::make($plan)->resolve($request), 'risk' => GoldRiskChecks::forDay($request->user()->id, $trade->trading_date), 'playbook' => GoldPlaybookSetupResource::collection($playbook)->resolve($request)]);
     }
 
     private function validateRoute(string $date, ?string $key = null): void

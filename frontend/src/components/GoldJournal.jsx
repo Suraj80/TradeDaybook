@@ -6,6 +6,7 @@ import { currentIstDateTime, executionTime, normalizeTrade, retrospectiveSetup, 
 import { AnalysisFeedback, AnalysisField, AnalysisImages } from './AnalysisFields'
 import PlanImageGallery from './PlanImageGallery'
 import GoldRiskChecks, { TradeLotRisk } from './GoldRiskChecks'
+import { PlaybookRules } from './GoldPlaybook'
 import './GoldPremarket.css'
 import './GoldJournal.css'
 
@@ -20,7 +21,7 @@ export function JournalTotals({ summary }) {
 
 export function PlanActual({ trade }) {
   const setup = trade.planned_setup
-  if (!setup) return <p className="analysis-help">Unplanned trade · no saved setup linked.</p>
+  if (!setup) return <p className="analysis-help">No daily trading-plan setup linked.</p>
   return <section className="journal-comparison"><h4>Plan vs. Actual</h4>
     <p className="analysis-help">{retrospectiveSetup(setup, trade.entry_at) ? 'Retrospective association · this setup was saved after entry.' : 'Original setup preserved when linked.'} Setup saved {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(setup.saved_at))} IST.</p>
     <p className="journal-trigger"><strong>Planned trigger</strong>{setup.trigger || 'Not recorded'}</p>
@@ -35,6 +36,11 @@ export function JournalTradeCards({ trades = [], onEdit, collapsible = false, ma
   return <div className="journal-trades">{trades.map((trade, index) => <JournalTradeCard key={trade.key} trade={trade} index={index} onEdit={onEdit} collapsible={collapsible} maxLots={maxLots} />)}</div>
 }
 
+function TradePlaybook({ setup, preserved = true }) {
+  if (!setup) return null
+  return <section className="playbook-trade-reference"><h4>Playbook · {setup.name}</h4><p className="analysis-help">{preserved ? 'Original setup rules recorded with this trade.' : 'A copy of these rules will be recorded when you save the trade.'}</p><PlaybookRules setup={setup} /></section>
+}
+
 function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots }) {
   const [expanded, setExpanded] = useState(!collapsible)
   const detailsId = useId()
@@ -46,6 +52,7 @@ function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots }) {
     <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Entry · IST', executionTime(trade.entry_at)], ['Exit · IST', executionTime(trade.exit_at)], ['Lots', trade.lots], ['Session', trade.session || 'Not recorded'], ['Adherence', trade.adherence || 'Not rated'], ['Charges · included in net', money(trade.charges)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {!trade.planned_setup && <p className="analysis-help">Entry {price(trade.entry_price)} · Exit {price(trade.exit_price)} · Actual stop {price(trade.actual_stop)} ₹/g</p>}
     <PlanActual trade={trade} />
+    <TradePlaybook setup={trade.playbook_setup} />
     {trade.notes && <div className="analysis-note"><h4>Entry reason / review</h4><p>{trade.notes}</p></div>}
     {trade.images?.length > 0 && <PlanImageGallery images={trade.images} />}
     </div>
@@ -83,6 +90,8 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
   const change = (field, value) => state.update({ ...state.data, [field]: value })
   const setups = state.reference?.setups ?? []
   const selected = state.data.setup_key === state.record?.setup_key ? state.record?.planned_setup : setups.find((setup) => setup.key === state.data.setup_key)
+  const originalPlaybook = state.data.playbook_key === state.record?.playbook_key && state.record?.playbook_setup
+  const selectedPlaybook = originalPlaybook || state.playbook.find((setup) => setup.key === state.data.playbook_key)
   const fields = [
     ['contract', 'Contract / expiry *', { required: true, maxLength: 100, placeholder: 'e.g. Gold Petal Dec 2026' }],
     ['side', 'Side *', { options: ['Buy', 'Sell'], required: true }],
@@ -104,14 +113,17 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
     {!state.loading && state.loaded && <GoldRiskChecks risk={state.risk} editing={state.editing} />}
     {!state.loading && state.loaded && (!state.editing ? <><JournalTradeCards trades={[state.record]} maxLots={state.risk?.max_lots} /><button className="premarket-button premarket-button--primary" type="button" onClick={state.edit}>Edit trade</button></> : <form onSubmit={state.save}><fieldset className="premarket-form" disabled={state.saving}>
       <section className="premarket-card"><h2>{state.record?.saved_at ? 'Edit trade' : 'New trade'}</h2><p className="analysis-help">Required fields use *. Leave both exit fields empty for an open position. Enter net P&amp;L after all charges; charges are recorded for reference and are not subtracted again.</p>
-        <div className="premarket-field"><label htmlFor="journal-setup">Planned setup</label><select id="journal-setup" value={state.data.setup_key} onChange={(event) => change('setup_key', event.target.value)}><option value="">Unplanned</option>{setups.map((setup, index) => <option key={setup.key} value={setup.key}>Setup {index + 1} · {setup.side || 'Direction not set'} · {setup.trigger?.slice(0, 70) || 'No trigger'}</option>)}{state.record?.setup_key && !setups.some((setup) => setup.key === state.record.setup_key) && <option value={state.record.setup_key}>Original saved setup · removed from plan</option>}</select>{state.errors.setup_key && <small className="premarket-field-error">{state.errors.setup_key[0]}</small>}</div>
+        <div className="premarket-field"><label htmlFor="journal-setup">Daily planned setup</label><select id="journal-setup" value={state.data.setup_key} onChange={(event) => change('setup_key', event.target.value)}><option value="">Unplanned / no daily plan link</option>{setups.map((setup, index) => <option key={setup.key} value={setup.key}>Setup {index + 1} · {setup.side || 'Direction not set'} · {setup.trigger?.slice(0, 70) || 'No trigger'}</option>)}{state.record?.setup_key && !setups.some((setup) => setup.key === state.record.setup_key) && <option value={state.record.setup_key}>Original saved setup · removed from plan</option>}</select>{state.errors.setup_key && <small className="premarket-field-error">{state.errors.setup_key[0]}</small>}</div>
         <p className="analysis-help">Linking a setup keeps a copy of its values. Changing this selection replaces that copy when you save.</p>
+        <div className="premarket-field"><label htmlFor="journal-playbook">Playbook setup · optional</label><select id="journal-playbook" value={state.data.playbook_key} onChange={(event) => change('playbook_key', event.target.value)}><option value="">No playbook setup</option>{state.playbook.map((setup) => <option key={setup.key} value={setup.key}>{setup.name}</option>)}{state.record?.playbook_key && !state.playbook.some((setup) => setup.key === state.record.playbook_key) && <option value={state.record.playbook_key}>{state.record.playbook_setup?.name || 'Original playbook setup'} · saved copy</option>}</select>{state.errors.playbook_key && <small className="premarket-field-error">{state.errors.playbook_key[0]}</small>}</div>
+        <p className="analysis-help">Choose the reusable setup you followed. Add setups from the Setup Playbook page. Leaving this blank never blocks recording a trade.</p>
         <div className="analysis-form-grid">{fields.map(([field, label, props]) => <div key={field} className={props.type === 'textarea' ? 'analysis-field-wide' : ''}><AnalysisField name={field} label={label} value={state.data[field]} onChange={(value) => {
           if (field === 'exit_at' && !value) state.update({ ...state.data, exit_at: '', exit_price: '', net_pnl: '' })
           else change(field, value)
         }} error={state.errors[field]?.[0]} {...props} />{field === 'lots' && <TradeLotRisk lots={state.data.lots} limit={state.risk?.max_lots} />}</div>)}</div>
       </section>
       {selected && <section className="premarket-card"><PlanActual trade={{ ...state.data, planned_setup: selected.saved_at ? selected : { ...selected, saved_at: state.reference.saved_at } }} /></section>}
+      {selectedPlaybook && <section className="premarket-card"><TradePlaybook setup={selectedPlaybook} preserved={Boolean(originalPlaybook)} /></section>}
       <section className="premarket-card"><h3>Trade chart images</h3><AnalysisImages images={state.data.images} pending={state.data.pendingImages} onChange={(files) => change('pendingImages', files)} /></section>
       <div className="premarket-save-bar"><span role="status">{state.saving ? 'Saving…' : state.dirty ? 'Unsaved changes' : 'Execution details'}</span><div className="premarket-save-actions"><button type="button" className="premarket-button" onClick={state.record?.saved_at ? state.cancel : onBack}>Cancel</button><button type="submit" className="premarket-button premarket-button--primary">{state.saving ? 'Saving…' : 'Save trade'}</button></div></div>
     </fieldset></form>)}
