@@ -12,9 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class GoldWeeklyReport
 {
-    public static function build(int $owner, CarbonImmutable $start, array $filters): array
+    public static function build(int $owner, CarbonImmutable $start, array $filters, ?CarbonImmutable $end = null): array
     {
-        $range = [$start->format('Y-m-d'), $start->addDays(6)->format('Y-m-d')];
+        $end = ($end ?? $start->addDays(6))->startOfDay();
+        $range = [$start->format('Y-m-d'), $end->format('Y-m-d')];
         $all = GoldJournalTrade::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->orderBy('trading_date')->orderBy('entry_at')->orderBy('id')->get();
         $reviews = GoldPostmarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->keyBy('trading_date');
         $planned = GoldPremarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date')
@@ -31,15 +32,17 @@ class GoldWeeklyReport
             $counts[$label] = $trades->filter(fn (GoldJournalTrade $trade): bool => self::adherence($trade) === $label)->count();
         }
         $rated = $counts['Followed'] + $counts['Partially followed'] + $counts['Broke plan'];
-        $days = collect(range(0, 6))->map(function (int $offset) use ($start, $all, $trades, $reviews, $planned): array {
+        $allByDay = $all->groupBy('trading_date');
+        $filteredByDay = $trades->groupBy('trading_date');
+        $days = collect(range(0, (int) $start->diffInDays($end)))->map(function (int $offset) use ($start, $allByDay, $filteredByDay, $reviews, $planned): array {
             $date = $start->addDays($offset)->format('Y-m-d');
-            $allDay = $all->where('trading_date', $date);
+            $allDay = $allByDay->get($date, collect());
             $review = $reviews->get($date);
             $noTrade = $allDay->isEmpty() && $review?->activity === 'No trade';
 
             return ['trading_date' => $date, 'reviewed' => $review !== null, 'no_trade' => $noTrade,
                 'status' => $noTrade ? 'No trade' : ($review !== null ? 'Reviewed' : ($allDay->isNotEmpty() ? 'Traded' : ($planned->contains($date) ? 'Planned' : 'No entries'))),
-                'total_trades' => $allDay->count(), 'summary' => GoldJournalSummary::fromTrades($trades->where('trading_date', $date)),
+                'total_trades' => $allDay->count(), 'summary' => GoldJournalSummary::fromTrades($filteredByDay->get($date, collect())),
                 'manual_daily_pnl' => $allDay->isEmpty() ? $review?->net_pnl : null];
         });
 
@@ -50,6 +53,7 @@ class GoldWeeklyReport
             'adherence_results' => self::groups($trades, fn (GoldJournalTrade $trade): string => self::adherence($trade)),
             'setups' => $trades->groupBy(fn (GoldJournalTrade $trade): string => self::setup($trade)['id'])->map(fn (Collection $group, string $id): array => ['id' => $id, 'label' => self::setup($group->first())['label'], 'summary' => GoldJournalSummary::fromTrades($group)])->values(),
             'setup_options' => $options, 'days' => $days,
+            'monthly_summaries' => $trades->groupBy(fn (GoldJournalTrade $trade): string => substr($trade->trading_date, 0, 7))->map(fn (Collection $group): array => GoldJournalSummary::fromTrades($group)),
             'trades' => $trades->map(fn (GoldJournalTrade $trade): array => ['key' => $trade->key, 'trading_date' => $trade->trading_date, 'contract' => $trade->contract, 'side' => $trade->side, 'trade_type' => $trade->trade_type,
                 'entry_at' => $trade->entry_at->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'), 'status' => $trade->exit_at === null ? 'Open' : 'Closed', 'net_pnl' => $trade->exit_at === null ? null : $trade->net_pnl,
                 'session' => $trade->session ?? 'Unspecified', 'adherence' => self::adherence($trade), 'setup' => self::setup($trade)['label']])];

@@ -1,8 +1,8 @@
 ﻿# TradeDaybook
 
-TradeDaybook is a personal trading journal for planning a trading day, recording trades, and reviewing execution. The product requirements are in [MARKET_WORKSPACE_PRD.md](MARKET_WORKSPACE_PRD.md).
+TradeDaybook is a personal trading journal for planning a trading day, recording trades, and reviewing execution.
 
-The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, a static reference dashboard, TradingView charts, and a saved Gold Petal Analysis workspace.
+The PRD is proposed. The current codebase includes React registration and login screens, Laravel session-based authentication, a Journal-backed dashboard, TradingView charts, and a saved Gold Petal Analysis workspace.
 
 Open **Analysis** in the sidebar or mobile navigation to use **Pre-market**, **Trading Plan**, and **Post-market** for one selected IST trading date. Trading Plan supports multiple setups with manually entered expected profit and automatic setup counts and profit totals. Each tab saves partial entries, displays a readable summary, and supports private chart images. **Journal** records Gold Petal executions, contract/expiry, IST entry and exit times, prices in ₹/g, lots, session, adherence, notes, and multiple private chart images. A linked setup is copied when saved so Plan vs. Actual retains its original values after the plan changes or is removed. Setup associations made with a plan saved after entry are labeled retrospective.
 
@@ -23,6 +23,8 @@ Journal trades can be labeled **Intraday** or **Swing**. The type is editable an
 Notes also support multiple private JPEG, PNG, or WebP images, including image-only notes. Use Add images in the editor and Save note to upload them. Note cards show an image preview; the editor displays all saved images with full-size links. Upload limits are 2 MB per image, 10 new images and 7 MB total per save. Pinning, archiving, moving to Trash, and restoring preserve attachments.
 
 Journal trade cards and detail views, and Playbook setup cards and detail views, offer Delete with confirmation. Removed trades are excluded from Journal, Calendar, weekly totals, and risk checks. Deleting a playbook entry removes it from future selections while existing linked trades retain their saved rules and example images. Deletes check the current revision and owner; stale browser windows cannot overwrite or recreate a deleted record.
+
+**Dashboard** shows current-week Gold Petal Journal data: known net P&L, closed/open trade counts, win rate, plan adherence, daily P&L bars, instrument totals, review coverage, and the five latest trade entries. It uses the same calculations as Weekly Review and excludes deleted trades, open positions from realized P&L, and legacy manual daily totals. Missing results stay blank or pending, while incomplete totals are labeled. The prior-week comparison is an actual currency difference when both weeks have known results. Refresh or reopen Dashboard after changing trades; recent-trade links open the saved trade in Journal.
 
 ## Product workflow
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoldAnalysisImageController;
 use App\Http\Controllers\GoldCalendarController;
+use App\Http\Controllers\GoldDashboardController;
 use App\Http\Controllers\GoldJournalController;
 use App\Http\Controllers\GoldPlaybookController;
 use App\Http\Controllers\GoldPostmarketController;
@@ -28,6 +29,7 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/gold-dashboard/{date}', [GoldDashboardController::class, 'show']);
     Route::get('/notes', [PersonalNoteController::class, 'index']);
     Route::get('/notes/{key}', [PersonalNoteController::class, 'show']);
     Route::put('/notes/{key}', [PersonalNoteController::class, 'update']);
