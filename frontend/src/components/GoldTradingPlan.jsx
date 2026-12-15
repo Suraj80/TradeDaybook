@@ -1,3 +1,4 @@
+import { metalName, metalPriceUnit } from '../lib/metals'
 import useAnalysisSection from '../lib/useAnalysisSection'
 import { money, newSetup, normalizePlan, planBody, price, setupSummary } from '../lib/analysis'
 import { AnalysisFeedback, AnalysisField, AnalysisImages, AnalysisStatus } from './AnalysisFields'
@@ -10,14 +11,14 @@ export function PlanTotals({ summary }) {
 export function SetupReadOnly({ setup, index, showImages = true }) {
   return <section className="premarket-card analysis-setup-summary"><div className="analysis-card-heading"><h3>Setup {index + 1}{setup.side ? ' · ' + setup.side : ''}</h3><span>Expected profit <strong>{money(setup.expected_profit)}</strong></span></div>
     <div className="analysis-note"><h4>Entry trigger</h4><p>{setup.trigger || 'Not set'}</p></div>
-    <dl className="analysis-setup-values">{[['Entry · ₹/g', price(setup.entry_price)], ['Stop-loss · ₹/g', price(setup.stop_price)], ['Target · ₹/g', price(setup.target_price)], ['Planned lots', price(setup.lots)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <dl className="analysis-setup-values">{[['Entry · ' + metalPriceUnit(), price(setup.entry_price)], ['Stop-loss · ' + metalPriceUnit(), price(setup.stop_price)], ['Target · ' + metalPriceUnit(), price(setup.target_price)], ['Planned lots', price(setup.lots)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     <div className="analysis-note"><h4>Notes</h4><p>{setup.notes || 'No additional notes.'}</p></div>
     {showImages && setup.images?.length > 0 && <PlanImageGallery images={setup.images} />}
   </section>
 }
 
 function PremarketReference({ reference }) {
-  return <section className="premarket-card analysis-reference"><h3>Pre-market reference</h3>{reference ? <dl className="analysis-reference-values">{[['Bias', reference.bias || 'Not set'], ['Support · ₹/g', price(reference.support_price)], ['Resistance · ₹/g', price(reference.resistance_price)], ['Daily loss limit', money(reference.max_daily_loss)], ['Max lots per trade', price(reference.max_lots)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p className="analysis-help">No pre-market preparation saved for this date yet. You can still record setups.</p>}</section>
+  return <section className="premarket-card analysis-reference"><h3>Pre-market reference</h3>{reference ? <dl className="analysis-reference-values">{[['Bias', reference.bias || 'Not set'], ['Support · ' + metalPriceUnit(), price(reference.support_price)], ['Resistance · ' + metalPriceUnit(), price(reference.resistance_price)], ['Daily loss limit', money(reference.max_daily_loss)], ['Max lots per trade', price(reference.max_lots)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <p className="analysis-help">No pre-market preparation saved for this date yet. You can still record setups.</p>}</section>
 }
 
 function GoldTradingPlan({ date, onDirtyChange, onSavingChange }) {
@@ -35,15 +36,15 @@ function GoldTradingPlan({ date, onDirtyChange, onSavingChange }) {
   const definitions = [
     ['side', 'Direction', { options: ['Buy', 'Sell'] }],
     ['trigger', 'Entry trigger', { type: 'textarea', placeholder: 'What must happen before you enter?' }],
-    ['entry_price', 'Planned entry (₹/g)', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
-    ['stop_price', 'Stop-loss (₹/g)', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
-    ['target_price', 'Target (₹/g)', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
+    ['entry_price', 'Planned entry (' + metalPriceUnit() + ')', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
+    ['stop_price', 'Stop-loss (' + metalPriceUnit() + ')', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
+    ['target_price', 'Target (' + metalPriceUnit() + ')', { type: 'number', min: 0, max: 99999999, step: '0.0001' }],
     ['lots', 'Planned lots', { type: 'number', min: 1, max: 100000, step: 1 }],
     ['expected_profit', 'Expected profit (₹) · enter manually', { type: 'number', min: 0, max: 9999999999.99, step: '0.01' }],
     ['notes', 'Notes / conditions to avoid', { type: 'textarea' }],
   ]
 
-  return <section aria-label="Gold Petal trading plan">
+  return <section aria-label={metalName() + ' trading plan'}>
     <div className="analysis-section-intro"><h2>Trading Plan</h2><p>Prepare your possible trades and enter the expected profit for each setup.</p></div>
     <AnalysisFeedback state={state} />
     {!state.loading && state.loaded && <>

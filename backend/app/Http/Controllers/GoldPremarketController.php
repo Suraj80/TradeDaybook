@@ -17,6 +17,11 @@ class GoldPremarketController extends Controller
         $this->validateDate($date);
         $attributes = ['user_id' => $request->user()->id, 'trading_date' => $date];
         $premarket = GoldPremarket::query()->where($attributes)->first() ?? new GoldPremarket($attributes);
+        $context = DB::table('metal_daily_contexts')->where($attributes)->first();
+        if ($context !== null) {
+            $premarket->dxy_direction = $context->dxy_direction;
+            $premarket->treasury_direction = $context->treasury_direction;
+        }
         if ($premarket->exists) {
             $premarket->load('images');
         } else {
@@ -33,6 +38,10 @@ class GoldPremarketController extends Controller
         $createdPaths = [];
         try {
             $premarket = DB::transaction(function () use ($request, $date, $values, &$createdPaths): GoldPremarket {
+                DB::table('metal_daily_contexts')->updateOrInsert(
+                    ['user_id' => $request->user()->id, 'trading_date' => $date],
+                    ['dxy_direction' => $values['dxy_direction'], 'treasury_direction' => $values['treasury_direction'], 'updated_at' => now()],
+                );
                 $premarket = GoldPremarket::query()->updateOrCreate(
                     ['user_id' => $request->user()->id, 'trading_date' => $date], $values,
                 );

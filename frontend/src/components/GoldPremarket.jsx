@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, initializeCsrfProtection } from '../lib/api'
 import { savedTime } from '../lib/premarket'
+import { metalName, metalPriceUnit, selectedMetal } from '../lib/metals'
 import GoldPlanSummary from './GoldPlanSummary'
 import PlanImageGallery from './PlanImageGallery'
 import './GoldPremarket.css'
 
 const fields = [
-  'xauusd_direction', 'dxy_direction', 'treasury_direction', 'bias', 'support_price',
+  'xauusd_direction', 'xagusd_direction', 'dxy_direction', 'treasury_direction', 'bias', 'support_price',
   'resistance_price', 'decision', 'plan_notes', 'max_daily_loss', 'max_lots', 'events_notes',
 ]
 const directions = ['Up', 'Down', 'Sideways']
@@ -129,7 +130,7 @@ function GoldPremarket({ date, onDirtyChange, onSavingChange }) {
     onSavingChange(true)
     setError('')
     setErrors({})
-    const body = Object.fromEntries(fields.map((key) => [key, form[key] === '' ? null : form[key]]))
+    const body = Object.fromEntries(fields.filter((key) => key !== (selectedMetal() === 'silver100' ? 'xauusd_direction' : 'xagusd_direction')).map((key) => [key, form[key] === '' ? null : form[key]]))
     try {
       await initializeCsrfProtection()
       let response
@@ -196,8 +197,8 @@ function GoldPremarket({ date, onDirtyChange, onSavingChange }) {
             <div className="premarket-market-grid">
               {field('dxy_direction', 'DXY direction', { options: directions })}
               {field('treasury_direction', 'US 10-year Treasury yield', { options: directions })}
-              {field('xauusd_direction', 'XAUUSD direction', { options: directions })}
-              {field('bias', 'Gold Petal bias', { options: ['Bullish', 'Bearish', 'Neutral'] })}
+              {selectedMetal() === 'silver100' ? field('xagusd_direction', 'XAGUSD direction', { options: directions }) : field('xauusd_direction', 'XAUUSD direction', { options: directions })}
+              {field('bias', metalName() + ' bias', { options: ['Bullish', 'Bearish', 'Neutral'] })}
             </div>
           </section>
 
@@ -205,8 +206,8 @@ function GoldPremarket({ date, onDirtyChange, onSavingChange }) {
             <section className="premarket-card">
               <div className="premarket-section-title"><span>02</span><h2>Key levels</h2></div>
               <div className="premarket-fields">
-                {field('support_price', 'Support (₹/g)', { type: 'number', min: 0, max: 99999999, step: '0.0001', placeholder: 'e.g. 9000' })}
-                {field('resistance_price', 'Resistance (₹/g)', { type: 'number', min: 0, max: 99999999, step: '0.0001', placeholder: 'e.g. 9050' })}
+                {field('support_price', 'Support (' + metalPriceUnit() + ')' , { type: 'number', min: 0, max: 99999999, step: '0.0001', placeholder: 'e.g. 9000' })}
+                {field('resistance_price', 'Resistance (' + metalPriceUnit() + ')' , { type: 'number', min: 0, max: 99999999, step: '0.0001', placeholder: 'e.g. 9050' })}
               </div>
             </section>
             <section className="premarket-card">

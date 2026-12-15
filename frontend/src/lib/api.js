@@ -1,4 +1,5 @@
-﻿import axios from 'axios'
+import axios from 'axios'
+import { selectedMetal } from './metals'
 
 export const api = axios.create({
   baseURL: '/',
@@ -8,6 +9,11 @@ export const api = axios.create({
     Accept: 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
   },
+})
+
+api.interceptors.request.use((config) => {
+  config.headers.set('X-Metal-Instrument', selectedMetal())
+  return config
 })
 
 export async function initializeCsrfProtection() {

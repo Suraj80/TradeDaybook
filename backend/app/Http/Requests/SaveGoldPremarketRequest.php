@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\GoldPremarket;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,7 @@ class SaveGoldPremarketRequest extends FormRequest
     {
         return [
             'xauusd_direction' => ['nullable', Rule::in(['Up', 'Down', 'Sideways'])],
+            'xagusd_direction' => ['nullable', Rule::in(['Up', 'Down', 'Sideways'])],
             'dxy_direction' => ['nullable', Rule::in(['Up', 'Down', 'Sideways'])],
             'treasury_direction' => ['nullable', Rule::in(['Up', 'Down', 'Sideways'])],
             'bias' => ['nullable', Rule::in(['Bullish', 'Bearish', 'Neutral'])],
@@ -37,6 +39,7 @@ class SaveGoldPremarketRequest extends FormRequest
     {
         return [
             'xauusd_direction' => 'XAUUSD direction',
+            'xagusd_direction' => 'XAGUSD direction',
             'dxy_direction' => 'DXY direction',
             'treasury_direction' => 'US 10-year Treasury yield direction',
             'support_price' => 'support',
@@ -57,6 +60,12 @@ class SaveGoldPremarketRequest extends FormRequest
             $bytes = collect($this->file('images', []))->sum(fn (UploadedFile $image): int => $image->getSize());
             if ($bytes > 7 * 1024 * 1024) {
                 $validator->errors()->add('images', 'Selected images must total 7 MB or less per save.');
+            }
+            if (GoldPremarket::selectedInstrument() === 'silver100' && $this->filled('xauusd_direction')) {
+                $validator->errors()->add('xauusd_direction', 'XAUUSD belongs to Gold Petal analysis.');
+            }
+            if (GoldPremarket::selectedInstrument() === 'gold_petal' && $this->filled('xagusd_direction')) {
+                $validator->errors()->add('xagusd_direction', 'XAGUSD belongs to Silver100 analysis.');
             }
         }];
     }

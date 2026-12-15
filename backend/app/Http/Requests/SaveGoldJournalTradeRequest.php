@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\GoldAnalysisUploads;
+use App\Models\GoldJournalTrade;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -59,7 +60,7 @@ class SaveGoldJournalTradeRequest extends FormRequest
                 $validator->errors()->add('entry_at', 'Entry must fall on the selected IST trading date.');
             }
             if ($entry->format('H:i') < '09:00' || $entry->format('H:i') > '23:30') {
-                $validator->errors()->add('entry_at', 'Gold Petal entry time must be between 9:00 am and 11:30 pm IST.');
+                $validator->errors()->add('entry_at', (GoldJournalTrade::selectedInstrument() === 'silver100' ? 'Silver100' : 'Gold Petal').' entry time must be between 9:00 am and 11:30 pm IST.');
             }
             if ($this->filled('exit_at') && CarbonImmutable::parse($this->input('exit_at'), 'Asia/Kolkata')->isAfter(CarbonImmutable::now())) {
                 $validator->errors()->add('exit_at', 'Exit time cannot be later than the current date and time in IST.');

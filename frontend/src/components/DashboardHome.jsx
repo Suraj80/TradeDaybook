@@ -18,7 +18,7 @@ function PerformanceChart({ days, granularity }) {
   </svg><details className="dashboard-chart-values"><summary>View {granularity === 'monthly' ? 'monthly' : 'daily'} values</summary><div>{chart.days.map((day) => <span key={day.trading_date}><span>{label(day.trading_date)}</span><strong className={'dashboard-tone--' + resultTone(day.summary.net_pnl)}>{dashboardMoney(day.summary.net_pnl)}</strong>{day.summary.provisional && <small>Incomplete</small>}</span>)}</div></details></figure>
 }
 
-export default function DashboardHome({ user, onOpenTrade, onOpenJournal, onOpenWeekly }) {
+export default function DashboardHome({ metal, user, onOpenTrade, onOpenJournal, onOpenWeekly }) {
   const [selectedMonth, setSelectedMonth] = useState(() => todayIst().slice(0, 7))
   const date = selectedMonth + '-15'
   const [period, setPeriod] = useState('monthly')
@@ -28,13 +28,13 @@ export default function DashboardHome({ user, onOpenTrade, onOpenJournal, onOpen
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    api.get('/api/gold-dashboard/' + date, { params: { period }, signal: controller.signal, timeout: 15000 }).then((response) => {
+    api.get('/api/gold-dashboard/' + date, { params: { period, instrument: metal }, signal: controller.signal, timeout: 15000 }).then((response) => {
       const next = response.data.data
       if (!Array.isArray(next?.chart?.points) || next.period !== period) throw new Error('Dashboard period data is unavailable.')
       if (!controller.signal.aborted) setData(next)
     }).catch((failure) => { if (!controller.signal.aborted) setError(failure.response?.status === 401 ? 'Your session expired. Sign in again to view your Dashboard.' : 'Could not load your trading data. Retry to see your saved results.') }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [date, period, attempt])
+  }, [date, period, metal, attempt])
   function refresh() {
     setLoading(true)
     setError('')
@@ -70,7 +70,7 @@ export default function DashboardHome({ user, onOpenTrade, onOpenJournal, onOpen
         <article className="panel instruments-panel"><div className="panel-heading"><div><p className="panel-kicker">BY INSTRUMENT</p><h2>Where you traded</h2></div><span className="period-pill">Selected {periodName}</span></div>{data.instruments.length ? data.instruments.map((instrument) => <div className="instrument-row" key={instrument.name}><span className="instrument-dot instrument-dot--gold" /><div className="instrument-info"><strong>{instrument.name}</strong><small>{instrument.summary.trade_count} trades · {instrument.summary.closed_count} closed</small></div><div className="instrument-result"><strong className={'dashboard-tone--' + resultTone(instrument.summary.net_pnl)}>{dashboardMoney(instrument.summary.net_pnl)}</strong><small>Known net P&amp;L</small></div></div>) : <div className="dashboard-data-empty"><p>No Journal trades recorded in the selected {periodName}.</p><button type="button" className="dashboard-text-link" onClick={() => onOpenJournal(todayIst())}>Open Journal ↗</button></div>}
           <dl className="dashboard-coverage"><div><dt>Daily reviews saved</dt><dd>{data.coverage.reviewed_days}</dd></div><div><dt>No-trade days</dt><dd>{data.coverage.no_trade_days}</dd></div><div><dt>Unplanned / unrated trades</dt><dd>{data.adherence.counts.Unplanned} / {data.adherence.counts.Unrated}</dd></div></dl><p className="instrument-footnote">Adherence uses fully followed ÷ rated trades with a linked daily plan.</p>
         </article>
-        <article className="panel trades-panel"><div className="panel-heading"><div><p className="panel-kicker">LATEST ACTIVITY</p><h2>Recent trades</h2></div><button type="button" className="dashboard-text-link" onClick={() => onOpenJournal(todayIst())}>Open Journal ↗</button></div>{data.recent_trades.length ? <div className="trade-table-wrap"><table className="trade-table"><thead><tr><th>Trade</th><th>Setup</th><th>Entry · IST</th><th>Status</th><th className="align-right">Net P&amp;L</th></tr></thead><tbody>{data.recent_trades.map((trade) => <tr key={trade.key}><td><button type="button" className="dashboard-text-link" onClick={() => onOpenTrade(trade.trading_date, trade.key)}>{trade.side} · {trade.contract} ↗</button><small>{trade.trade_type || 'Type not specified'} · Gold Petal</small></td><td className="dashboard-setup-cell">{trade.setup}</td><td>{executionTime(trade.entry_at)}</td><td>{trade.status}</td><td className={'align-right dashboard-tone--' + resultTone(trade.net_pnl)}>{trade.status === 'Open' ? 'Open position' : trade.net_pnl === null ? 'Pending result' : dashboardMoney(trade.net_pnl)}</td></tr>)}</tbody></table></div> : <div className="dashboard-data-empty"><p>No trades to show for the selected {periodName}. Add a trade in Journal to start tracking your results.</p></div>}</article>
+        <article className="panel trades-panel"><div className="panel-heading"><div><p className="panel-kicker">LATEST ACTIVITY</p><h2>Recent trades</h2></div><button type="button" className="dashboard-text-link" onClick={() => onOpenJournal(todayIst())}>Open Journal ↗</button></div>{data.recent_trades.length ? <div className="trade-table-wrap"><table className="trade-table"><thead><tr><th>Trade</th><th>Setup</th><th>Entry · IST</th><th>Status</th><th className="align-right">Net P&amp;L</th></tr></thead><tbody>{data.recent_trades.map((trade) => <tr key={trade.key}><td><button type="button" className="dashboard-text-link" onClick={() => onOpenTrade(trade.trading_date, trade.key, trade.instrument)}>{trade.side} · {trade.contract} ↗</button><small>{trade.trade_type || 'Type not specified'} · {trade.instrument === 'silver100' ? 'Silver100' : 'Gold Petal'}</small></td><td className="dashboard-setup-cell">{trade.setup}</td><td>{executionTime(trade.entry_at)}</td><td>{trade.status}</td><td className={'align-right dashboard-tone--' + resultTone(trade.net_pnl)}>{trade.status === 'Open' ? 'Open position' : trade.net_pnl === null ? 'Pending result' : dashboardMoney(trade.net_pnl)}</td></tr>)}</tbody></table></div> : <div className="dashboard-data-empty"><p>No trades to show for the selected {periodName}. Add a trade in Journal to start tracking your results.</p></div>}</article>
       </section>
       <footer className="dashboard-footer"><span>Journal results · selected {periodName} · IST</span><span>Net amounts are entered after charges. Open trades and legacy manual daily totals are excluded from realized Journal results.</span></footer>
     </>}

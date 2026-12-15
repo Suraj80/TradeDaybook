@@ -1,3 +1,4 @@
+import { metalName } from '../lib/metals'
 import useAnalysisSection from '../lib/useAnalysisSection'
 import { money, normalizeReview, reviewBody } from '../lib/analysis'
 import { AnalysisFeedback, AnalysisField, AnalysisImages, AnalysisStatus } from './AnalysisFields'
@@ -25,7 +26,7 @@ function GoldPostmarket({ date, onDirtyChange, onSavingChange }) {
     ['rating', 'Self-rating (1–10)', { type: 'number', min: 1, max: 10, step: 1 }],
   ]
 
-  return <section aria-label="Gold Petal post-market review">
+  return <section aria-label={metalName() + ' post-market review'}>
     <div className="analysis-section-intro"><h2>Post-market</h2><p>Review the day, record your actual result, and choose one improvement.</p></div>
     <AnalysisFeedback state={state} />
     {!state.loading && state.loaded && <>

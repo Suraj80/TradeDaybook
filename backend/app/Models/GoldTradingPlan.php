@@ -14,6 +14,8 @@ class GoldTradingPlan extends Model
     /** @use HasFactory<GoldTradingPlanFactory> */
     use HasFactory;
 
+    use MetalInstrument;
+
     protected function casts(): array
     {
         return [];

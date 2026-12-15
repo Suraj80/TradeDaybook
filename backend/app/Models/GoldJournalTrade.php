@@ -15,6 +15,8 @@ class GoldJournalTrade extends Model
     /** @use HasFactory<GoldJournalTradeFactory> */
     use HasFactory;
 
+    use MetalInstrument;
+
     use SoftDeletes;
 
     public const FIELDS = ['contract', 'side', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'playbook_key', 'trade_type'];

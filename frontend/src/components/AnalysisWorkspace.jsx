@@ -1,3 +1,4 @@
+import { metalName } from '../lib/metals'
 import { useState } from 'react'
 import GoldPremarket from './GoldPremarket'
 import GoldTradingPlan from './GoldTradingPlan'
@@ -37,7 +38,7 @@ function AnalysisWorkspace({ date, onDateChange, initialTab = 'premarket', onDir
   }
   const props = { date, onDirtyChange: updateDirty, onSavingChange: updateSaving }
   return <section className="premarket-page" aria-labelledby="analysis-title">
-    <div className="premarket-heading"><div><p className="section-kicker">GOLD PETAL · DAILY WORKSPACE</p><h1 id="analysis-title">Analysis</h1><p>Prepare, plan, and review your trading day.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} disabled={saving} aria-label="Trading date in IST" onChange={(event) => changeDate(event.target.value)} /></label></div>
+    <div className="premarket-heading"><div><p className="section-kicker">{metalName().toUpperCase()} · DAILY WORKSPACE</p><h1 id="analysis-title">Analysis</h1><p>Prepare, plan, and review your trading day.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} disabled={saving} aria-label="Trading date in IST" onChange={(event) => changeDate(event.target.value)} /></label></div>
     <nav className="analysis-tabs" aria-label="Analysis sections">{tabs.map(([key, label]) => <button type="button" key={key} className={tab === key ? 'is-active' : ''} aria-pressed={tab === key} disabled={saving} onClick={() => changeTab(key)}>{label}</button>)}</nav>
     <div key={date + ':' + tab}>{tab === 'premarket' ? <GoldPremarket {...props} /> : tab === 'trading-plan' ? <GoldTradingPlan {...props} /> : <GoldPostmarket {...props} />}</div>
   </section>

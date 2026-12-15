@@ -1,3 +1,4 @@
+import { metalName, metalPriceUnit } from '../lib/metals'
 import { useEffect, useId, useState } from 'react'
 import { api } from '../lib/api'
 import useAnalysisSection from '../lib/useAnalysisSection'
@@ -27,7 +28,7 @@ export function PlanActual({ trade }) {
     <p className="analysis-help">{retrospectiveSetup(setup, trade.entry_at) ? 'Retrospective association · this setup was saved after entry.' : 'Original setup preserved when linked.'} Setup saved {new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(setup.saved_at))} IST.</p>
     <p className="journal-trigger"><strong>Planned trigger</strong>{setup.trigger || 'Not recorded'}</p>
     <div className="journal-table-wrap"><table className="journal-comparison-table"><thead><tr><th>Detail</th><th>Planned</th><th>Actual</th></tr></thead><tbody>{[
-      ['Side', setup.side, trade.side], ['Entry · ₹/g', price(setup.entry_price), price(trade.entry_price)], ['Stop · ₹/g', price(setup.stop_price), price(trade.actual_stop)], ['Target / Exit · ₹/g', price(setup.target_price), price(trade.exit_price)], ['Lots', price(setup.lots), price(trade.lots)], ['Expected / Net profit', money(setup.expected_profit), money(trade.net_pnl)],
+      ['Side', setup.side, trade.side], ['Entry · ' + metalPriceUnit(), price(setup.entry_price), price(trade.entry_price)], ['Stop · ' + metalPriceUnit(), price(setup.stop_price), price(trade.actual_stop)], ['Target / Exit · ' + metalPriceUnit(), price(setup.target_price), price(trade.exit_price)], ['Lots', price(setup.lots), price(trade.lots)], ['Expected / Net profit', money(setup.expected_profit), money(trade.net_pnl)],
     ].map(([label, planned, actual]) => <tr key={label}><th scope="row">{label}</th><td>{planned || 'Not recorded'}</td><td>{actual || 'Not recorded'}</td></tr>)}</tbody></table></div>
     {setup.notes && <p className="analysis-help">Plan notes: {setup.notes}</p>}
   </section>
@@ -52,7 +53,7 @@ function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots, onDelete
     {maxLots !== null && maxLots !== undefined && trade.lots > maxLots && <TradeLotRisk lots={trade.lots} limit={maxLots} />}
     <div id={detailsId} hidden={!expanded}>
     <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Trade type', trade.trade_type || 'Not specified'], ['Entry · IST', executionTime(trade.entry_at)], ['Exit · IST', executionTime(trade.exit_at)], ['Lots', trade.lots], ['Session', trade.session || 'Not recorded'], ['Adherence', trade.adherence || 'Not rated'], ['Charges · included in net', money(trade.charges)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    {!trade.planned_setup && <p className="analysis-help">Entry {price(trade.entry_price)} · Exit {price(trade.exit_price)} · Actual stop {price(trade.actual_stop)} ₹/g</p>}
+    {!trade.planned_setup && <p className="analysis-help">Entry {price(trade.entry_price)} · Exit {price(trade.exit_price)} · Actual stop {price(trade.actual_stop)} {metalPriceUnit()}</p>}
     <PlanActual trade={trade} />
     <TradePlaybook setup={trade.playbook_setup} />
     {trade.notes && <div className="analysis-note"><h4>Entry reason / review</h4><p>{trade.notes}</p></div>}
@@ -78,7 +79,7 @@ function JournalList({ date, onSelect, onSavingChange }) {
       <JournalTotals summary={record.summary} />
       <GoldRiskChecks risk={record.risk} />
       <div className="analysis-card-heading journal-list-heading"><div><h2>Executed trades</h2><p className="analysis-help">Record one entry and one exit per trade. Open positions can be closed later.</p></div><button type="button" className="premarket-button premarket-button--primary" disabled={deleting} onClick={() => onSelect(crypto.randomUUID())}>+ Add trade</button></div>
-      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={(key) => { if (!deleting) onSelect(key) }} collapsible maxLots={record.risk?.max_lots} disabled={deleting} onDeletingChange={(value) => { setDeleting(value); onSavingChange(value) }} onDeleted={() => { setRecord(null); setAttempt((value) => value + 1) }} /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first Gold Petal trade, or review a no-trade day in Analysis.</p></div>}
+      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={(key) => { if (!deleting) onSelect(key) }} collapsible maxLots={record.risk?.max_lots} disabled={deleting} onDeletingChange={(value) => { setDeleting(value); onSavingChange(value) }} onDeleted={() => { setRecord(null); setAttempt((value) => value + 1) }} /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first {metalName()} trade, or review a no-trade day in Analysis.</p></div>}
     </>}
   </>
 }
@@ -97,16 +98,16 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack, on
   const originalPlaybook = state.data.playbook_key === state.record?.playbook_key && state.record?.playbook_setup
   const selectedPlaybook = originalPlaybook || state.playbook.find((setup) => setup.key === state.data.playbook_key)
   const fields = [
-    ['contract', 'Contract / expiry *', { required: true, maxLength: 100, placeholder: 'e.g. Gold Petal Dec 2026' }],
+    ['contract', 'Contract / expiry *', { required: true, maxLength: 100, placeholder: 'e.g. ' + metalName() + ' Dec 2026' }],
     ['side', 'Side *', { options: ['Buy', 'Sell'], required: true }],
     ['trade_type', 'Trade type', { options: ['Intraday', 'Swing'], emptyLabel: 'Select trade type' }],
     ['entry_at', 'Entry time · IST * (9:00 am–11:30 pm)', { type: 'datetime-local', required: true, min: date + 'T09:00', max: date + 'T23:30' }],
-    ['entry_price', 'Entry price · ₹/g *', { type: 'number', required: true, min: '0.0001', max: '9999999999.9999', step: '0.0001' }],
+    ['entry_price', 'Entry price · ' + metalPriceUnit() + ' *', { type: 'number', required: true, min: '0.0001', max: '9999999999.9999', step: '0.0001' }],
     ['lots', 'Executed lots *', { type: 'number', required: true, min: 1, max: 100000, step: 1 }],
     ['session', 'Session', { options: ['Morning', 'Europe open', 'US open'] }],
     ['exit_at', 'Exit time · IST (up to now)', { type: 'datetime-local', min: state.data.entry_at || undefined, max: latestExitTime, required: Boolean(state.data.exit_price) }],
-    ['exit_price', 'Exit price · ₹/g', { type: 'number', min: '0.0001', max: '9999999999.9999', step: '0.0001', required: Boolean(state.data.exit_at) }],
-    ['actual_stop', 'Actual stop · ₹/g', { type: 'number', min: 0, max: '9999999999.9999', step: '0.0001' }],
+    ['exit_price', 'Exit price · ' + metalPriceUnit(), { type: 'number', min: '0.0001', max: '9999999999.9999', step: '0.0001', required: Boolean(state.data.exit_at) }],
+    ['actual_stop', 'Actual stop · ' + metalPriceUnit(), { type: 'number', min: 0, max: '9999999999.9999', step: '0.0001' }],
     ['charges', 'Charges · ₹ (already included in net)', { type: 'number', min: 0, max: '9999999999.99', step: '0.01' }],
     ['net_pnl', 'Realized net P&L · ₹ (enter manually)', { type: 'number', min: '-9999999999.99', max: '9999999999.99', step: '0.01', disabled: !state.data.exit_at, placeholder: state.data.exit_at ? 'Negative for loss, 0 for breakeven' : 'Close the trade first' }],
     ['adherence', 'Plan adherence', { options: ['Followed', 'Partially followed', 'Broke plan', 'No plan'] }],
@@ -145,7 +146,7 @@ export default function GoldJournal({ date, initialTradeKey = null, onDateChange
     onDirtyChange(false)
     action()
   }
-  return <section className="gold-journal" aria-labelledby="journal-title"><div className="premarket-heading"><div><p className="section-kicker">GOLD PETAL · EXECUTION & REVIEW</p><h1 id="journal-title">Journal</h1><p>Your actual trades, their results, and how they followed the plan.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} disabled={saving} onChange={(event) => {
+  return <section className="gold-journal" aria-labelledby="journal-title"><div className="premarket-heading"><div><p className="section-kicker">{metalName().toUpperCase()} · EXECUTION & REVIEW</p><h1 id="journal-title">Journal</h1><p>Your actual trades, their results, and how they followed the plan.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} disabled={saving} onChange={(event) => {
     const value = event.target.value
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) guard(() => { setTradeKey(null); onDateChange(value) })
   }} /></label></div>{tradeKey ? <TradeEditor key={date + tradeKey} date={date} tradeKey={tradeKey} onDirtyChange={(value) => { setDirty(value); onDirtyChange(value) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} onBack={() => guard(() => setTradeKey(null))} onDeleted={() => { setDirty(false); onDirtyChange(false); setTradeKey(null) }} /> : <JournalList key={date} date={date} onSelect={(key) => { if (!saving) setTradeKey(key) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} />}</section>

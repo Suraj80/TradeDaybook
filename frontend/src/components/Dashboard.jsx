@@ -11,6 +11,7 @@ import GoldWeeklyReview from './GoldWeeklyReview'
 import PersonalNotes from './PersonalNotes'
 import DashboardHome from './DashboardHome'
 import { todayIst } from '../lib/premarket'
+import { saveSelectedMetal, selectedMetal } from '../lib/metals'
 
 const navigationItems = [
   { label: 'Dashboard', icon: '◷', page: 'today' },
@@ -23,6 +24,7 @@ const navigationItems = [
 
 function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleTheme }) {
   const [activePage, setActivePage] = useState('today')
+  const [metal, setMetal] = useState(selectedMetal)
   const [premarketDirty, setPremarketDirty] = useState(false)
   const [premarketSaving, setPremarketSaving] = useState(false)
   const [selectedTradingDate, setSelectedTradingDate] = useState(todayIst)
@@ -33,11 +35,20 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
     if (page === activePage || premarketSaving) return false
     if (premarketDirty && !window.confirm('Discard unsaved changes and leave this page?')) return false
     setPremarketDirty(false)
+    if (metal === 'all' && !['today', 'calendar', 'weekly'].includes(page)) setMetal(selectedMetal())
     if (page === 'premarket') setAnalysisStartTab(section)
     if (page === 'journal') setJournalStartKey(tradeKey)
     setActivePage(page)
     window.scrollTo({ top: 0 })
     return true
+  }
+
+  function changeMetal(value) {
+    if (value === metal || premarketSaving) return
+    if (premarketDirty && !window.confirm('Discard unsaved changes and switch metal?')) return
+    setPremarketDirty(false)
+    if (value !== 'all') saveSelectedMetal(value)
+    setMetal(value)
   }
 
   function logout() {
@@ -73,7 +84,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
             <span aria-hidden="true">{isSidebarCollapsed ? '›' : '‹'}</span>
           </button>
         </div>
-        <div className="workspace-label">WORKSPACE</div>
+        <div className="workspace-label">PRECIOUS METALS</div>
         <nav className="side-navigation" aria-label="Main navigation">
           {navigationItems.map((item) => item.page ? (
             <button className={`nav-item ${activePage === item.page || (activePage === 'overview' && item.page === 'calendar') ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => navigate(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : activePage === 'overview' && item.page === 'calendar' ? 'location' : undefined}>
@@ -100,9 +111,9 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar', 'playbook', 'weekly', 'notes'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
+          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar', 'playbook', 'weekly', 'notes'].includes(activePage) && <><span>Precious Metals</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
           <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option><option value="playbook">Setup Playbook</option><option value="weekly">Weekly Review</option><option value="notes">Notes</option></select>
-          <div className="topbar-actions">
+          <div className="topbar-actions"><label className="metal-switch"><span>Metal</span><select aria-label="Metal instrument" value={metal} disabled={premarketSaving} onChange={(event) => changeMetal(event.target.value)}><option value="gold_petal">Gold Petal</option><option value="silver100">Silver100</option>{['today', 'calendar', 'weekly'].includes(activePage) && <option value="all">All metals</option>}</select></label>
             <button type="button" className="chart-shortcut" aria-label="Open Notes" title="Open Notes" aria-current={activePage === 'notes' ? 'page' : undefined} disabled={premarketSaving} onClick={() => navigate('notes')}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8M8 16h8" /></svg><span>Notes</span>
             </button>
@@ -123,7 +134,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
           </div>
         </header>
 
-        <div className={`dashboard-content ${activePage === 'chart' ? 'dashboard-content--chart' : ''}`}>
+        <div key={metal} className={`dashboard-content ${activePage === 'chart' ? 'dashboard-content--chart' : ''}`}>
           {logoutError && <div className="dashboard-alert" role="alert">{logoutError}</div>}
           {activePage === 'premarket' ? (
             <AnalysisWorkspace date={selectedTradingDate} onDateChange={setSelectedTradingDate} initialTab={analysisStartTab} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
@@ -135,11 +146,11 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
           ) : activePage === 'journal' ? (
             <GoldJournal date={selectedTradingDate} initialTradeKey={journalStartKey} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'calendar' ? (
-            <TradingCalendar date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenDay={(date) => { setSelectedTradingDate(date); navigate('overview') }} />
+            <TradingCalendar metal={metal} date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenDay={(date) => { setSelectedTradingDate(date); navigate('overview') }} />
           ) : activePage === 'playbook' ? (
             <GoldPlaybook onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'weekly' ? (
-            <GoldWeeklyReview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} onOpenTrade={(date, key) => { if (navigate('journal', 'premarket', key)) setSelectedTradingDate(date) }} onOpenCalendar={(date) => { if (navigate('calendar')) setSelectedTradingDate(date) }} />
+            <GoldWeeklyReview metal={metal} date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} onOpenTrade={(date, key, instrument) => { if (instrument && instrument !== metal) changeMetal(instrument); if (navigate('journal', 'premarket', key)) setSelectedTradingDate(date) }} onOpenCalendar={(date) => { if (navigate('calendar')) setSelectedTradingDate(date) }} />
           ) : activePage === 'notes' ? (
             <PersonalNotes onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'chart' ? (
@@ -152,7 +163,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
               <footer className="dashboard-footer"><span>TradeDaybook · Chart workspace</span><a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">Powered by TradingView ↗</a></footer>
             </>
           ) : (
-            <DashboardHome user={user} onOpenTrade={(date, key) => { if (navigate('journal', 'premarket', key)) setSelectedTradingDate(date) }} onOpenJournal={(date) => { if (navigate('journal')) setSelectedTradingDate(date) }} onOpenWeekly={(date) => { if (navigate('weekly')) setSelectedTradingDate(date) }} />
+            <DashboardHome metal={metal} user={user} onOpenTrade={(date, key, instrument) => { if (instrument && instrument !== metal) changeMetal(instrument); if (navigate('journal', 'premarket', key)) setSelectedTradingDate(date) }} onOpenJournal={(date) => { if (navigate('journal')) setSelectedTradingDate(date) }} onOpenWeekly={(date) => { if (navigate('weekly')) setSelectedTradingDate(date) }} />
           )}
         </div>
       </section>

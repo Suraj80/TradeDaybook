@@ -1,3 +1,4 @@
+import { metalName } from '../lib/metals'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import { money } from '../lib/analysis'
@@ -18,13 +19,13 @@ function DayStatuses({ statuses, compact = false }) {
   return <span className="calendar-statuses">{statuses.map((status) => <span key={status} className={'calendar-status calendar-status--' + statusClass(status)}>{status}</span>)}</span>
 }
 
-function CalendarMonth({ month, selectedDate, today, onOpenDay }) {
+function CalendarMonth({ metal, month, selectedDate, today, onOpenDay }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
-    api.get('/api/gold-calendar/' + month, { signal: controller.signal, timeout: 15000 }).then((response) => {
+    api.get('/api/gold-calendar/' + month, { params: { instrument: metal }, signal: controller.signal, timeout: 15000 }).then((response) => {
       if (controller.signal.aborted) return
       setData(response.data.data)
       setError('')
@@ -32,7 +33,7 @@ function CalendarMonth({ month, selectedDate, today, onOpenDay }) {
       if (!controller.signal.aborted) setError(failure.response?.status === 401 ? 'Your session expired. Sign in again to view your calendar.' : 'Could not load this month. Retry to see your saved trading days.')
     })
     return () => controller.abort()
-  }, [month, attempt])
+  }, [month, metal, attempt])
 
   if (error) return <div className="premarket-alert" role="alert">{error}<button type="button" className="premarket-button" onClick={() => setAttempt(attempt + 1)}>Retry</button></div>
   if (!data) return <div className="calendar-loading" role="status">Loading your trading month…</div>
@@ -74,13 +75,13 @@ function CalendarMonth({ month, selectedDate, today, onOpenDay }) {
   </>
 }
 
-export default function TradingCalendar({ date, onDateChange, onOpenDay }) {
+export default function TradingCalendar({ metal, date, onDateChange, onOpenDay }) {
   const [month, setMonth] = useState(() => date.slice(0, 7))
   const today = todayIst()
   const previous = adjacentMonth(month, -1)
   const next = adjacentMonth(month, 1)
   return <section className="trading-calendar" aria-labelledby="calendar-title">
-    <div className="premarket-heading"><div><p className="section-kicker">GOLD PETAL · YOUR TRADING HISTORY</p><h1 id="calendar-title">Calendar</h1><p>See your process and results, one trading day at a time.</p></div><div className="calendar-navigation"><button type="button" className="premarket-button" onClick={() => { setMonth(today.slice(0, 7)); onDateChange(today) }}>Today</button><div className="calendar-month-picker"><button type="button" className="calendar-month-arrow" aria-label="Previous month" disabled={!previous} onClick={() => setMonth(previous)}>‹</button><input type="month" aria-label="Trading calendar month" min="1000-01" max="9999-12" value={month} onChange={(event) => { if (/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(event.target.value)) setMonth(event.target.value) }} /><button type="button" className="calendar-month-arrow" aria-label="Next month" disabled={!next} onClick={() => setMonth(next)}>›</button></div></div></div>
-    <CalendarMonth key={month} month={month} selectedDate={date} today={today} onOpenDay={onOpenDay} />
+    <div className="premarket-heading"><div><p className="section-kicker">{metal === 'all' ? 'ALL METALS' : metalName(metal).toUpperCase()} · YOUR TRADING HISTORY</p><h1 id="calendar-title">Calendar</h1><p>See your process and results, one trading day at a time.</p></div><div className="calendar-navigation"><button type="button" className="premarket-button" onClick={() => { setMonth(today.slice(0, 7)); onDateChange(today) }}>Today</button><div className="calendar-month-picker"><button type="button" className="calendar-month-arrow" aria-label="Previous month" disabled={!previous} onClick={() => setMonth(previous)}>‹</button><input type="month" aria-label="Trading calendar month" min="1000-01" max="9999-12" value={month} onChange={(event) => { if (/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(event.target.value)) setMonth(event.target.value) }} /><button type="button" className="calendar-month-arrow" aria-label="Next month" disabled={!next} onClick={() => setMonth(next)}>›</button></div></div></div>
+    <CalendarMonth key={month + metal} metal={metal} month={month} selectedDate={date} today={today} onOpenDay={onOpenDay} />
   </section>
 }

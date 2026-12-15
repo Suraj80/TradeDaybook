@@ -37,7 +37,7 @@ class GoldDashboardController extends Controller
             'summary' => $current, 'adherence' => $report['adherence'], 'coverage' => $report['coverage'],
             'comparison' => ['previous_net_pnl' => $previous['net_pnl'], 'delta' => $delta, 'provisional' => $current['provisional'] || $previous['provisional']],
             'chart' => ['granularity' => $period === 'yearly' ? 'monthly' : 'daily', 'points' => $points],
-            'instruments' => $current['trade_count'] === 0 ? [] : [['name' => 'Gold Petal', 'summary' => $current]],
+            'instruments' => $report['instrument_summaries']->map(fn (array $summary, string $instrument): array => ['name' => $instrument === 'silver100' ? 'Silver100' : 'Gold Petal', 'summary' => $summary])->values(),
             'recent_trades' => $report['trades']->reverse()->sortByDesc('entry_at')->take(5)->values()]]);
     }
 }

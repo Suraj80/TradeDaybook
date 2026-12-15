@@ -13,6 +13,8 @@ class GoldWeeklyReview extends Model
     /** @use HasFactory<GoldWeeklyReviewFactory> */
     use HasFactory;
 
+    use MetalInstrument;
+
     public const FIELDS = ['went_well', 'to_improve', 'next_action'];
 
     protected function casts(): array

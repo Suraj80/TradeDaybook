@@ -22,7 +22,7 @@ class GoldPremarketResource extends JsonResource
             'saved_at' => $this->updated_at?->toISOString(),
             'images' => $this->images->map(fn (GoldPremarketImage $image): array => [
                 'id' => $image->id, 'name' => $image->name,
-                'url' => '/api/gold-premarket-images/'.$image->id,
+                'url' => '/api/gold-premarket-images/'.$image->id.(($request->header('X-Metal-Instrument') ?? $request->query('instrument')) === 'silver100' ? '?instrument=silver100' : ''),
             ]),
         ];
     }

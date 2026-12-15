@@ -22,7 +22,7 @@ class GoldJournalTradeResource extends JsonResource
             $values[$field] = $this->resource->getAttribute($field);
         }
 
-        return [...$values, 'key' => $this->key, 'trading_date' => $this->trading_date, 'revision' => $this->revision ?? 0,
+        return [...$values, 'key' => $this->key, 'trading_date' => $this->trading_date, 'instrument' => $this->instrument ?? GoldJournalTrade::selectedInstrument(), 'revision' => $this->revision ?? 0,
             'entry_at' => $this->entry_at?->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'),
             'exit_at' => $this->exit_at?->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'),
             'status' => $this->exit_at === null ? 'Open' : 'Closed', 'planned_setup' => $this->planned_setup,

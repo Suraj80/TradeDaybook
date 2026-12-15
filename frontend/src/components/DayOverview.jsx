@@ -1,3 +1,4 @@
+import { metalName, metalPriceUnit, selectedMetal } from '../lib/metals'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import { money, price } from '../lib/analysis'
@@ -19,7 +20,7 @@ function DayOverview({ date, onDateChange, onOpenAnalysis }) {
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) onDateChange(value)
   }
   return <section className="day-overview" aria-labelledby="day-overview-title">
-    <div className="premarket-heading"><div><p className="section-kicker">GOLD PETAL · THE FULL TRADING DAY</p><h1 id="day-overview-title">Day Overview</h1><p>Preparation, planned trades, and your review—together in one place.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} aria-label="Overview trading date in IST" onChange={(event) => changeDate(event.target.value)} /></label></div>
+    <div className="premarket-heading"><div><p className="section-kicker">{metalName().toUpperCase()} · THE FULL TRADING DAY</p><h1 id="day-overview-title">Day Overview</h1><p>Preparation, planned trades, and your review—together in one place.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} aria-label="Overview trading date in IST" onChange={(event) => changeDate(event.target.value)} /></label></div>
     <DayOverviewContent key={date} date={date} onOpenAnalysis={onOpenAnalysis} />
   </section>
 }
@@ -74,7 +75,7 @@ function DayOverviewContent({ date, onOpenAnalysis }) {
   return <>
     {hasErrors && <div className="premarket-alert" role="alert"><span>Some saved sections are unavailable. Other sections are shown below.</span><button className="premarket-button" type="button" onClick={retry}>Retry loading</button></div>}
     <section className="overview-context" aria-label="Day at a glance">
-      <div className="overview-context-heading"><div><span className="overview-date-label">{fullTradingDate(date)} · IST</span><h2>{dayHeadline(pre, plan, post, hasErrors)}</h2></div><span className="overview-instrument">GOLD PETAL</span></div>
+      <div className="overview-context-heading"><div><span className="overview-date-label">{fullTradingDate(date)} · IST</span><h2>{dayHeadline(pre, plan, post, hasErrors)}</h2></div><span className="overview-instrument">{metalName().toUpperCase()}</span></div>
       <nav className="overview-progress" aria-label="Saved sections">{sections.map((section) => {
         const status = dayStatus(records[section.key], errors[section.key])
         return <a href={'#overview-' + section.key} key={section.key} className={'overview-stage ' + (status === 'Saved' ? 'is-saved' : status === 'Could not load' ? 'has-error' : '')}><span className="overview-stage-number">{section.number}</span><span><strong>{section.label}</strong><small>{status}</small></span><span className="overview-stage-mark" aria-hidden="true">{status === 'Saved' ? '✓' : status === 'Could not load' ? '!' : '—'}</span></a>
@@ -113,10 +114,10 @@ function OverviewImages({ images = [], title = 'Chart images' }) {
 }
 
 function PremarketOverview({ data }) {
-  const directions = [['DXY', data.dxy_direction], ['US 10-year Treasury yield', data.treasury_direction], ['XAUUSD', data.xauusd_direction]]
+  const directions = [['DXY', data.dxy_direction], ['US 10-year Treasury yield', data.treasury_direction], selectedMetal() === 'silver100' ? ['XAGUSD', data.xagusd_direction] : ['XAUUSD', data.xauusd_direction]]
   return <div className="overview-column-content">
     <div className="overview-direction-list">{directions.map(([label, direction]) => <div key={label}><span>{label}</span><strong><i aria-hidden="true">{direction === 'Up' ? '↗' : direction === 'Down' ? '↘' : direction === 'Sideways' ? '↔' : '—'}</i>{direction || 'Not recorded'}</strong></div>)}</div>
-    <OverviewValues values={[[ 'Decision', data.decision || 'Not recorded'], ['Bias', data.bias || 'Not recorded'], ['Support · ₹/g', price(data.support_price)], ['Resistance · ₹/g', price(data.resistance_price)], ['Daily loss limit', money(data.max_daily_loss)], ['Maximum lots', price(data.max_lots)]]} />
+    <OverviewValues values={[[ 'Decision', data.decision || 'Not recorded'], ['Bias', data.bias || 'Not recorded'], ['Support · ' + metalPriceUnit(), price(data.support_price)], ['Resistance · ' + metalPriceUnit(), price(data.resistance_price)], ['Daily loss limit', money(data.max_daily_loss)], ['Maximum lots', price(data.max_lots)]]} />
     <OverviewNote title="Preparation notes">{data.plan_notes}</OverviewNote>
     <OverviewNote title="Events / notes · IST">{data.events_notes}</OverviewNote>
     <OverviewImages images={data.images} title="Preparation charts" />
@@ -129,7 +130,7 @@ function TradingOverview({ data }) {
     {data.setups.length ? data.setups.map((setup, index) => <article className="overview-setup" key={setup.key}>
       <div className="overview-setup-heading"><h3>Setup {index + 1}</h3><span>{setup.side || 'Direction not set'}</span></div>
       <OverviewNote title="Entry trigger">{setup.trigger}</OverviewNote>
-      <OverviewValues values={[[ 'Entry · ₹/g', price(setup.entry_price)], ['Stop-loss · ₹/g', price(setup.stop_price)], ['Target · ₹/g', price(setup.target_price)], ['Lots', price(setup.lots)]]} />
+      <OverviewValues values={[[ 'Entry · ' + metalPriceUnit(), price(setup.entry_price)], ['Stop-loss · ' + metalPriceUnit(), price(setup.stop_price)], ['Target · ' + metalPriceUnit(), price(setup.target_price)], ['Lots', price(setup.lots)]]} />
       <div className="overview-setup-profit"><span>Expected profit</span><strong>{money(setup.expected_profit)}</strong></div>
       <OverviewNote title="Setup notes">{setup.notes}</OverviewNote>
       <OverviewImages images={setup.images} title="Setup charts" />

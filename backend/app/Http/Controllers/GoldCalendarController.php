@@ -22,22 +22,25 @@ class GoldCalendarController extends Controller
         $owner = $request->user()->id;
         $preparation = GoldPremarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date');
         $plans = GoldTradingPlan::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date');
-        $reviews = GoldPostmarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->keyBy('trading_date');
+        $reviews = GoldPostmarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->groupBy('trading_date');
         $trades = GoldJournalTrade::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'exit_at', 'net_pnl'])->groupBy('trading_date');
         $dates = $preparation->merge($plans)->merge($reviews->keys())->merge($trades->keys())->unique()->sort()->values();
         $days = $dates->map(function (string $date) use ($preparation, $plans, $reviews, $trades): array {
             $journal = GoldJournalSummary::fromTrades($trades->get($date, collect()));
-            $review = $reviews->get($date);
+            $dayReviews = $reviews->get($date, collect());
+            $review = $dayReviews->first();
+            $manual = $dayReviews->whereNotNull('net_pnl')->reduce(fn (BigDecimal $sum, GoldPostmarket $item): BigDecimal => $sum->plus($item->net_pnl), BigDecimal::of('0.00'));
+            $manualNet = $dayReviews->whereNotNull('net_pnl')->isEmpty() ? null : (string) $manual;
             $hasTrades = $journal['trade_count'] > 0;
             $planned = $preparation->contains($date) || $plans->contains($date);
-            $noTrade = ! $hasTrades && $review?->activity === 'No trade';
-            $traded = $hasTrades || $review?->activity === 'Traded';
+            $noTrade = ! $hasTrades && ! $dayReviews->contains('activity', 'Traded') && $dayReviews->contains('activity', 'No trade');
+            $traded = $hasTrades || $dayReviews->contains('activity', 'Traded');
             $statuses = array_values(array_filter([$planned ? 'Planned' : null, $traded ? 'Traded' : null, $review !== null ? 'Reviewed' : null, $noTrade ? 'No trade' : null]));
 
             return ['trading_date' => $date, 'status' => $noTrade ? 'No trade' : ($review !== null ? 'Reviewed' : ($traded ? 'Traded' : 'Planned')),
-                'statuses' => $statuses, 'net_pnl' => $hasTrades ? $journal['net_pnl'] : $review?->net_pnl,
-                'pnl_source' => $hasTrades ? 'journal' : ($review?->net_pnl !== null ? 'manual' : null),
-                'provisional' => $hasTrades ? $journal['provisional'] : ($traded && $review?->net_pnl === null),
+                'statuses' => $statuses, 'net_pnl' => $hasTrades ? $journal['net_pnl'] : $manualNet,
+                'pnl_source' => $hasTrades ? 'journal' : ($manualNet !== null ? 'manual' : null),
+                'provisional' => $hasTrades ? $journal['provisional'] : $dayReviews->contains(fn (GoldPostmarket $item): bool => $item->activity === 'Traded' && $item->net_pnl === null),
                 'trade_count' => $journal['trade_count'], 'closed_count' => $journal['closed_count'], 'open_count' => $journal['open_count'], 'pending_count' => $journal['pending_count']];
         });
         $known = $days->whereNotNull('net_pnl');

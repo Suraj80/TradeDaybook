@@ -46,6 +46,6 @@ class GoldAnalysisUploads
 
     public static function serialize(GoldAnalysisImage $image): array
     {
-        return ['id' => $image->id, 'name' => $image->name, 'url' => '/api/gold-analysis-images/'.$image->id];
+        return ['id' => $image->id, 'name' => $image->name, 'url' => '/api/gold-analysis-images/'.$image->id.((request()->header('X-Metal-Instrument') ?? request()->query('instrument')) === 'silver100' ? '?instrument=silver100' : '')];
     }
 }
