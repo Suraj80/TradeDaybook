@@ -8,6 +8,8 @@ Open **Analysis** in the sidebar or mobile navigation to use **Pre-market**, **T
 
 Enter each closed trade's **net P&L manually, after all charges**. Optional charges are informational and are not subtracted again. Open positions are excluded from realized results; closed trades missing a net result make totals incomplete. Win rate uses closed trades with known results, including breakeven in the denominator. Post-market and **Day Overview** use these same Journal trades and totals. With no Journal trades, the previous manual daily P&L remains available. Existing manual daily results are preserved when Journal trades are added. Day Overview shows all three analysis sections together with the day's context, planned profit, actual trades, notes, and chart images. The selected trading date is shared across Analysis, Journal, and Day Overview. Nifty Options, automatic broker P&L calculations, and weekly reporting remain planned.
 
+**Calendar** provides a monthly view and trading history for Gold Petal. Each saved date shows its planning/review status, recorded trade count, known net P&L, open positions, and incomplete results. Click any date to open Day Overview. Use the month picker, previous/next arrows, or Today to navigate. Calendar reads existing analysis and Journal records without creating or changing them.
+
 ## Product workflow
 
 1. Open a trading date and choose Gold Petal, Nifty Options, or both.

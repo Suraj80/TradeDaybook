@@ -5,14 +5,14 @@ import ThemeToggle from './ThemeToggle'
 import AnalysisWorkspace from './AnalysisWorkspace'
 import DayOverview from './DayOverview'
 import GoldJournal from './GoldJournal'
+import TradingCalendar from './TradingCalendar'
 import { todayIst } from '../lib/premarket'
 
 const navigationItems = [
-  { label: 'Today', icon: '◷', page: 'today' },
+  { label: 'Dashboard', icon: '◷', page: 'today' },
   { label: 'Analysis', icon: '◇', page: 'premarket' },
-  { label: 'Day Overview', icon: '▤', page: 'overview' },
   { label: 'Chart', icon: '⌁', page: 'chart' },
-  { label: 'Calendar', icon: '▦' },
+  { label: 'Calendar', icon: '▦', page: 'calendar' },
   { label: 'Journal', icon: '≋', page: 'journal' },
   { label: 'Weekly review', icon: '⌁' },
   { label: 'Setup playbook', icon: '◇' },
@@ -78,7 +78,7 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
         <div className="workspace-label">WORKSPACE</div>
         <nav className="side-navigation" aria-label="Main navigation">
           {navigationItems.map((item) => item.page ? (
-            <button className={`nav-item ${activePage === item.page ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => navigate(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : undefined}>
+            <button className={`nav-item ${activePage === item.page || (activePage === 'overview' && item.page === 'calendar') ? 'nav-item--active' : ''}`} key={item.label} type="button" onClick={() => navigate(item.page)} aria-label={item.label} title={item.label} aria-current={activePage === item.page ? 'page' : activePage === 'overview' && item.page === 'calendar' ? 'location' : undefined}>
               <span className="nav-icon" aria-hidden="true">{item.icon}</span>
               <span>{item.label}</span>
             </button>
@@ -102,8 +102,8 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
       <section className="dashboard-main">
         <header className="dashboard-topbar">
           <a className="mobile-brand" href="/" aria-label="TradeDaybook dashboard"><span className="brand-mark">T</span><strong>TradeDaybook</strong></a>
-          <div className="breadcrumb">{!['premarket', 'overview', 'journal'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Today'}</strong></>}</div>
-          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Today</option><option value="premarket">Analysis</option><option value="overview">Day Overview</option><option value="journal">Journal</option><option value="chart">Chart</option></select>
+          <div className="breadcrumb">{!['premarket', 'overview', 'journal', 'calendar'].includes(activePage) && <><span>Workspace</span><span className="breadcrumb-divider">/</span><strong>{activePage === 'chart' ? 'Chart' : 'Dashboard'}</strong></>}</div>
+          <select className="mobile-page-switch" aria-label="Workspace page" value={activePage === 'overview' ? 'calendar' : activePage} disabled={premarketSaving} onChange={(event) => navigate(event.target.value)}><option value="today">Dashboard</option><option value="premarket">Analysis</option><option value="journal">Journal</option><option value="calendar">Calendar</option><option value="chart">Chart</option></select>
           <div className="topbar-actions">
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
             <span className="date-label">{today}</span>
@@ -124,9 +124,14 @@ function Dashboard({ user, onLogout, isLoggingOut, logoutError, theme, onToggleT
           {activePage === 'premarket' ? (
             <AnalysisWorkspace date={selectedTradingDate} onDateChange={setSelectedTradingDate} initialTab={analysisStartTab} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
           ) : activePage === 'overview' ? (
-            <DayOverview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenAnalysis={(section) => navigate('premarket', section)} />
+            <>
+              <div className="analysis-card-heading"><button type="button" className="premarket-button" onClick={() => navigate('calendar')}>← Back to Calendar</button></div>
+              <DayOverview date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenAnalysis={(section) => navigate('premarket', section)} />
+            </>
           ) : activePage === 'journal' ? (
             <GoldJournal date={selectedTradingDate} onDateChange={setSelectedTradingDate} onDirtyChange={setPremarketDirty} onSavingChange={setPremarketSaving} />
+          ) : activePage === 'calendar' ? (
+            <TradingCalendar date={selectedTradingDate} onDateChange={setSelectedTradingDate} onOpenDay={(date) => { setSelectedTradingDate(date); navigate('overview') }} />
           ) : activePage === 'chart' ? (
             <>
               <div className="page-title-row chart-page-title">
