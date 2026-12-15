@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dashboardChart, dashboardMoney } from './dashboard.js'
+import { dashboardChart, dashboardMoney, dashboardPeriodLabel } from './dashboard.js'
 
 const day = (date, net, count = 1) => ({ trading_date: date, summary: { net_pnl: net, trade_count: count } })
 
@@ -28,4 +28,19 @@ test('unknown dashboard results remain distinct from known breakeven', () => {
   assert.equal(dashboardMoney(null), '—')
   assert.equal(dashboardMoney(undefined), '—')
   assert.notEqual(dashboardMoney('0.00'), '—')
+})
+
+test('period headings handle missing and invalid dates without throwing', () => {
+  assert.equal(dashboardPeriodLabel(undefined, 'monthly'), 'Monthly Journal results')
+  assert.equal(dashboardPeriodLabel('not-a-date', 'yearly'), 'Yearly Journal results')
+  assert.equal(dashboardPeriodLabel('2026-12-01', 'monthly'), 'December 2026')
+  assert.equal(dashboardPeriodLabel('2026-01-01', 'yearly'), '2026')
+})
+
+test('yearly charts retain all months even when their first day falls on a weekend', () => {
+  const months = Array.from({ length: 12 }, (_, index) => day('2026-' + String(index + 1).padStart(2, '0') + '-01', index === 0 ? '10.00' : null, index === 0 ? 1 : 0))
+  const chart = dashboardChart(months, 'monthly')
+  assert.equal(chart.days.length, 12)
+  assert.equal(chart.days[7].trading_date, '2026-08-01')
+  assert.equal(chart.days[7].height, null)
 })

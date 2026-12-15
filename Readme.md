@@ -1,4 +1,4 @@
-﻿# TradeDaybook
+# TradeDaybook
 
 TradeDaybook is a personal trading journal for planning a trading day, recording trades, and reviewing execution.
 
@@ -18,13 +18,13 @@ Journal and Post-market show **daily risk checks** against the selected date's c
 
 Journal trades can be labeled **Intraday** or **Swing**. The type is editable and appears on saved trade cards in Journal and daily reviews. Older trades remain unspecified until you choose their type.
 
-**Notes** is a private personal note board, independent of trading dates and instruments. Create and edit a title and/or text, choose one of six card colors, search titles and text, and pin important notes. Archive notes to remove them from the main board, or move them to Trash and restore them later. Trash is reversible and has no automatic purge or permanent-delete action. Use Save note to persist edits; closing a changed draft asks before discarding it, and failed saves keep the text in the editor. Conflicting edits from another window are rejected instead of silently overwriting newer content.
+**Notes**, available from the top-bar shortcut, is a private personal note board, independent of trading dates and instruments. Create and edit a title and/or text, choose one of six card colors, search titles and text, and pin important notes. Archive notes to remove them from the main board, or move them to Trash and restore them later. Trash is reversible and has no automatic purge or permanent-delete action. Use Save note to persist edits; closing a changed draft asks before discarding it, and failed saves keep the text in the editor. Conflicting edits from another window are rejected instead of silently overwriting newer content.
 
-Notes also support multiple private JPEG, PNG, or WebP images, including image-only notes. Use Add images in the editor and Save note to upload them. Note cards show an image preview; the editor displays all saved images with full-size links. Upload limits are 2 MB per image, 10 new images and 7 MB total per save. Pinning, archiving, moving to Trash, and restoring preserve attachments.
+Notes also support multiple private JPEG, PNG, or WebP images, including image-only notes. Use Add images in the editor and Save note to upload them. Note cards show an image preview; the editor displays all saved images with an in-app full-size viewer. Upload limits are 2 MB per image, 10 new images and 7 MB total per save. Pinning, archiving, moving to Trash, and restoring preserve attachments.
 
 Journal trade cards and detail views, and Playbook setup cards and detail views, offer Delete with confirmation. Removed trades are excluded from Journal, Calendar, weekly totals, and risk checks. Deleting a playbook entry removes it from future selections while existing linked trades retain their saved rules and example images. Deletes check the current revision and owner; stale browser windows cannot overwrite or recreate a deleted record.
 
-**Dashboard** shows current-week Gold Petal Journal data: known net P&L, closed/open trade counts, win rate, plan adherence, daily P&L bars, instrument totals, review coverage, and the five latest trade entries. It uses the same calculations as Weekly Review and excludes deleted trades, open positions from realized P&L, and legacy manual daily totals. Missing results stay blank or pending, while incomplete totals are labeled. The prior-week comparison is an actual currency difference when both weeks have known results. Refresh or reopen Dashboard after changing trades; recent-trade links open the saved trade in Journal.
+**Dashboard** defaults to current-month Gold Petal Journal data, with a month/year picker and a Monthly / Yearly switch: known net P&L, closed/open trade counts, win rate, plan adherence, instrument totals, review coverage, and the five latest trade entries for the selected period. P&L bars show daily results for the month and monthly results for the year. It uses the same calculations as Weekly Review and excludes deleted trades, open positions from realized P&L, and legacy manual daily totals. Missing results stay blank or pending, while incomplete totals are labeled. The prior-month or prior-year comparison is an actual currency difference when both periods have known results. Refresh or reopen Dashboard after changing trades; recent-trade links open the saved trade in Journal.
 
 ## Product workflow
 

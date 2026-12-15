@@ -30,6 +30,7 @@ class GoldAnalysisWorkflowTest extends TestCase
         $this->getJson('/api/gold-trading-plan/2026-12-15')->assertUnauthorized();
         $this->putJson('/api/gold-postmarket/2026-12-15', [])->assertUnauthorized();
         $this->getJson('/api/gold-analysis-images/1')->assertUnauthorized();
+        $this->get('/api/gold-analysis-images/1')->assertUnauthorized();
         $this->actingAs(User::factory()->create());
         $this->getJson('/api/gold-trading-plan/2026-12-15')->assertOk()->assertJsonPath('data.setups', [])->assertJsonPath('data.saved_at', null);
         $this->getJson('/api/gold-postmarket/2026-12-15')->assertOk()->assertJsonPath('data.saved_at', null);

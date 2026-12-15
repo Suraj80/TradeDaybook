@@ -1,0 +1,7 @@
+.plan-image-open { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: zoom-in; }
+.plan-image-dialog { width: min(96vw, 1500px); max-width: none; max-height: 94vh; padding: 0; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--paper); box-shadow: 0 20px 70px #0008; }
+.plan-image-dialog::backdrop { background: #000b; }
+.plan-image-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.plan-image-dialog-bar button { border: 0; color: var(--ink); background: transparent; font-size: 27px; cursor: pointer; }
+.plan-image-dialog > img { display: block; max-width: 100%; max-height: calc(94vh - 58px); margin: auto; object-fit: contain; }
+.plan-image-dialog > p { padding: 24px; }

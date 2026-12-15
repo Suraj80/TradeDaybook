@@ -82,6 +82,7 @@ class GoldPremarketImageTest extends TestCase
     public function test_image_endpoint_requires_authentication(): void
     {
         $this->getJson('/api/gold-premarket-images/1')->assertUnauthorized();
+        $this->get('/api/gold-premarket-images/1')->assertUnauthorized();
     }
 
     public function test_invalid_or_oversized_images_do_not_change_the_saved_plan(): void

@@ -1,4 +1,15 @@
 .dashboard-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dashboard-month-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; font-weight: 600; }
+.dashboard-month-filter input { min-height: 40px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--paper); font: inherit; }
+.dashboard-period-switch { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+.dashboard-period-switch button { min-height: 34px; padding: 8px 13px; border: 0; border-radius: 6px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 600; }
+.dashboard-period-switch button[aria-pressed='true'] { color: var(--green); background: var(--surface-soft); }
+.dashboard-chart-values { margin-top: 16px; color: var(--muted); font-size: 10px; }
+.dashboard-chart-values summary { cursor: pointer; color: var(--green); }
+.dashboard-chart-values > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(65px, 1fr)); gap: 14px; margin-top: 16px; }
+.dashboard-chart-values > div > span { display: grid; align-content: start; gap: 6px; }
+.dashboard-chart-values strong { font-size: 11px; overflow-wrap: anywhere; }
+.dashboard-chart-values small { color: var(--negative); font-size: 9px; }
 .dashboard-source-badge { padding: 8px 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: var(--surface-soft); font-size: 10px; }
 .live-dashboard .metric-card { min-height: 132px; }
 .live-dashboard .metric-foot { line-height: 1.8; }
