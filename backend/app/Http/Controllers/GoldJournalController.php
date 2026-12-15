@@ -17,6 +17,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -35,7 +36,8 @@ class GoldJournalController extends Controller
     {
         $this->validateRoute($date, $key);
         $attributes = ['user_id' => $request->user()->id, 'trading_date' => $date, 'key' => $key];
-        $trade = GoldJournalTrade::query()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+        $trade = GoldJournalTrade::withTrashed()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+        abort_if($trade->trashed(), 404);
 
         return $this->respond($request, $trade);
     }
@@ -48,11 +50,15 @@ class GoldJournalController extends Controller
             $trade = DB::transaction(function () use ($request, $date, $key, &$createdPaths): GoldJournalTrade {
                 User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
                 $attributes = ['user_id' => $request->user()->id, 'trading_date' => $date, 'key' => $key];
-                $trade = GoldJournalTrade::query()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+                $trade = GoldJournalTrade::withTrashed()->where($attributes)->first() ?? new GoldJournalTrade($attributes);
+                abort_if($trade->trashed(), 409, 'This trade was deleted. Return to the Journal before continuing.');
                 if (($trade->revision ?? 0) !== $request->integer('revision')) {
                     throw ValidationException::withMessages(['revision' => 'This trade changed in another window. Reopen it from the Journal before saving.']);
                 }
                 $values = array_replace(array_fill_keys(GoldJournalTrade::FIELDS, null), $request->safe()->only(GoldJournalTrade::FIELDS));
+                if (! $request->has('trade_type')) {
+                    $values['trade_type'] = $trade->trade_type;
+                }
                 if (! $request->has('playbook_key')) {
                     $values['playbook_key'] = $trade->playbook_key;
                 }
@@ -96,6 +102,24 @@ class GoldJournalController extends Controller
         }
 
         return $this->respond($request, $trade);
+    }
+
+    public function destroy(Request $request, string $date, string $key): Response
+    {
+        $this->validateRoute($date, $key);
+        $request->validate(['revision' => ['required', 'integer', 'min:0']]);
+        DB::transaction(function () use ($request, $date, $key): void {
+            User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $trade = GoldJournalTrade::query()->where('user_id', $request->user()->id)->where('trading_date', $date)->where('key', $key)->firstOrFail();
+            if ($trade->revision !== $request->integer('revision')) {
+                throw ValidationException::withMessages(['revision' => 'This trade changed in another window. Reopen it before deleting.']);
+            }
+            $trade->revision++;
+            $trade->save();
+            $trade->delete();
+        });
+
+        return response()->noContent();
     }
 
     private function respond(Request $request, GoldJournalTrade $trade): GoldJournalTradeResource

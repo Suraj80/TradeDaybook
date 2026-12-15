@@ -16,6 +16,14 @@ Journal and Post-market show **daily risk checks** against the selected date's c
 
 **Weekly Review** covers Monday–Sunday in IST. It shows Journal-based weekly net P&L, trade counts, win rate, daily results, session/setup/adherence breakdowns, and reviewed/no-trade day counts. Filter by session, setup, or adherence, then open a matching trade directly in Journal. Daily links open Calendar. Open positions are excluded from realized results and missing closed-trade P&L marks totals incomplete. Older manual daily totals appear separately and do not contribute to Journal-based weekly statistics. Adherence uses fully followed divided by rated trades with a daily plan; unplanned and unrated trades remain separate. Save editable reflections about what went well, what to improve, and one next-week action. Filters do not replace or discard reflection drafts.
 
+Journal trades can be labeled **Intraday** or **Swing**. The type is editable and appears on saved trade cards in Journal and daily reviews. Older trades remain unspecified until you choose their type.
+
+**Notes** is a private personal note board, independent of trading dates and instruments. Create and edit a title and/or text, choose one of six card colors, search titles and text, and pin important notes. Archive notes to remove them from the main board, or move them to Trash and restore them later. Trash is reversible and has no automatic purge or permanent-delete action. Use Save note to persist edits; closing a changed draft asks before discarding it, and failed saves keep the text in the editor. Conflicting edits from another window are rejected instead of silently overwriting newer content.
+
+Notes also support multiple private JPEG, PNG, or WebP images, including image-only notes. Use Add images in the editor and Save note to upload them. Note cards show an image preview; the editor displays all saved images with full-size links. Upload limits are 2 MB per image, 10 new images and 7 MB total per save. Pinning, archiving, moving to Trash, and restoring preserve attachments.
+
+Journal trade cards and detail views, and Playbook setup cards and detail views, offer Delete with confirmation. Removed trades are excluded from Journal, Calendar, weekly totals, and risk checks. Deleting a playbook entry removes it from future selections while existing linked trades retain their saved rules and example images. Deletes check the current revision and owner; stale browser windows cannot overwrite or recreate a deleted record.
+
 ## Product workflow
 
 1. Open a trading date and choose Gold Petal, Nifty Options, or both.

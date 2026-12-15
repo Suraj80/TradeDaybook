@@ -8,6 +8,7 @@ use App\Models\GoldPlaybookSetup;
 use App\Models\GoldPostmarket;
 use App\Models\GoldTradingPlan;
 use App\Models\GoldTradingSetup;
+use App\Models\PersonalNote;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -23,12 +24,13 @@ class GoldAnalysisImageController extends Controller
                 GoldTradingPlan::query()->where('user_id', $owner)->select('id'))->select('id'))
                 ->orWhereIn('gold_postmarket_id', GoldPostmarket::query()->where('user_id', $owner)->select('id'))
                 ->orWhereIn('gold_journal_trade_id', GoldJournalTrade::query()->where('user_id', $owner)->select('id'))
-                ->orWhereIn('gold_playbook_setup_id', GoldPlaybookSetup::query()->where('user_id', $owner)->select('id'));
+                ->orWhereIn('gold_playbook_setup_id', GoldPlaybookSetup::withTrashed()->where('user_id', $owner)->select('id'))
+                ->orWhereIn('personal_note_id', PersonalNote::withTrashed()->where('user_id', $owner)->select('id'));
         })->findOrFail($image);
         abort_unless(Storage::disk('local')->exists($record->path), 404);
 
         return response()->file(Storage::disk('local')->path($record->path), [
             'Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff',
-        ]);
+        ])->setPrivate();
     }
 }

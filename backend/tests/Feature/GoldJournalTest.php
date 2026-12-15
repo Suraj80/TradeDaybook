@@ -183,6 +183,23 @@ class GoldJournalTest extends TestCase
         $this->assertDatabaseHas('gold_journal_trades', ['key' => $key, 'revision' => 1, 'entry_at' => '2026-12-15 04:30:00']);
     }
 
+    public function test_trade_type_is_saved_editable_and_not_guessed_for_existing_trades(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-18T18:00:00+05:30'));
+        $this->actingAs(User::factory()->create());
+        $key = (string) Str::uuid();
+        $url = '/api/gold-journal/2026-12-15/trades/'.$key;
+        $this->putJson($url, $this->payload(['trade_type' => 'Swing', 'exit_at' => '2026-12-17T11:00', 'exit_price' => 14010]))->assertCreated()->assertJsonPath('data.trade_type', 'Swing');
+        $this->getJson('/api/gold-journal/2026-12-15')->assertJsonPath('data.trades.0.trade_type', 'Swing');
+        $this->getJson('/api/gold-postmarket/2026-12-15')->assertJsonPath('data.trades.0.trade_type', 'Swing');
+        $this->getJson('/api/gold-weekly-review/2026-12-14/report')->assertJsonPath('data.trades.0.trade_type', 'Swing');
+        $this->putJson($url, $this->payload(['revision' => 1, 'trade_type' => 'Intraday']))->assertOk()->assertJsonPath('data.trade_type', 'Intraday');
+        $this->putJson($url, $this->payload(['revision' => 2]))->assertOk()->assertJsonPath('data.trade_type', 'Intraday');
+        $this->assertDatabaseHas('gold_journal_trades', ['key' => $key, 'trade_type' => 'Intraday']);
+        $this->putJson($url, $this->payload(['revision' => 3, 'trade_type' => null]))->assertOk()->assertJsonPath('data.trade_type', null);
+        $this->putJson('/api/gold-journal/2026-12-15/trades/'.Str::uuid(), $this->payload())->assertCreated()->assertJsonPath('data.trade_type', null);
+    }
+
     #[DataProvider('invalidTrades')]
     public function test_invalid_execution_is_rejected_with_422(array $changes, string $field): void
     {
@@ -196,6 +213,7 @@ class GoldJournalTest extends TestCase
         return [
             'contract required' => [['contract' => null], 'contract'],
             'side' => [['side' => 'Short'], 'side'],
+            'unsupported trade type' => [['trade_type' => 'Scalping'], 'trade_type'],
             'size' => [['lots' => 0], 'lots'],
             'precision' => [['entry_price' => '1.12345'], 'entry_price'],
             'wrong date' => [['entry_at' => '2026-12-14T23:50'], 'entry_at'],

@@ -29,6 +29,7 @@ class SaveGoldJournalTradeRequest extends FormRequest
             'revision' => ['required', 'integer', 'min:0'],
             'contract' => ['required', 'string', 'max:100'],
             'side' => ['required', 'in:Buy,Sell'],
+            'trade_type' => ['sometimes', 'nullable', 'in:Intraday,Swing'],
             'entry_at' => ['required', 'date_format:Y-m-d\TH:i'],
             'exit_at' => ['nullable', 'required_with:exit_price', 'date_format:Y-m-d\TH:i', 'after_or_equal:entry_at'],
             'entry_price' => ['required', 'numeric', 'gt:0', 'max:9999999999.9999', 'decimal:0,4'],

@@ -1,0 +1,7 @@
+.delete-record-action { display: inline-grid; gap: 8px; align-content: start; }
+.delete-record-button { color: var(--negative); }
+.delete-record-button:hover:not(:disabled) { border-color: var(--negative); }
+.delete-record-error { max-width: 350px; color: var(--negative); font-size: 11px; line-height: 1.7; }
+.playbook-card-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 20px; }
+.playbook-card-actions .premarket-button { width: 100%; }
+.record-editor-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }

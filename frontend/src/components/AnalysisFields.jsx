@@ -26,7 +26,7 @@ function PendingImage({ file, onRemove }) {
   return <figure>{source && <img src={source} alt={file.name} />}<figcaption><span>{file.name} · Not saved yet</span><button type="button" className="premarket-button" onClick={onRemove}>Remove</button></figcaption></figure>
 }
 
-export function AnalysisImages({ images = [], pending = [], onChange }) {
+export function AnalysisImages({ images = [], pending = [], onChange, label = 'Chart images · optional, multiple', savedLabel = 'Saved chart images', imageLabel = 'Plan chart' }) {
   const [error, setError] = useState('')
   function choose(event) {
     const files = Array.from(event.target.files ?? [])
@@ -43,11 +43,11 @@ export function AnalysisImages({ images = [], pending = [], onChange }) {
     onChange([...pending, ...files])
   }
   return <div className="analysis-images">
-    <label className="premarket-image-picker"><span>Chart images · optional, multiple</span><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={choose} /></label>
+    <label className="premarket-image-picker"><span>{label}</span><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={choose} /></label>
     <p className="premarket-image-help">Up to 2 MB per image, 10 new images and 7 MB total across this form per save.</p>
     {error && <p className="premarket-field-error" role="alert">{error}</p>}
     {pending.length > 0 && <div className="premarket-image-gallery">{pending.map((file, index) => <PendingImage key={index} file={file} onRemove={() => onChange(pending.filter((_, position) => position !== index))} />)}</div>}
-    {images.length > 0 && <><p className="premarket-image-help">Saved chart images</p><PlanImageGallery images={images} /></>}
+    {images.length > 0 && <><p className="premarket-image-help">{savedLabel}</p><PlanImageGallery images={images} imageLabel={imageLabel} /></>}
   </div>
 }
 

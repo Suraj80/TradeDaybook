@@ -7,6 +7,7 @@ import { AnalysisFeedback, AnalysisField, AnalysisImages } from './AnalysisField
 import PlanImageGallery from './PlanImageGallery'
 import GoldRiskChecks, { TradeLotRisk } from './GoldRiskChecks'
 import { PlaybookRules } from './GoldPlaybook'
+import DeleteRecordButton from './DeleteRecordButton'
 import './GoldPremarket.css'
 import './GoldJournal.css'
 
@@ -32,8 +33,8 @@ export function PlanActual({ trade }) {
   </section>
 }
 
-export function JournalTradeCards({ trades = [], onEdit, collapsible = false, maxLots }) {
-  return <div className="journal-trades">{trades.map((trade, index) => <JournalTradeCard key={trade.key} trade={trade} index={index} onEdit={onEdit} collapsible={collapsible} maxLots={maxLots} />)}</div>
+export function JournalTradeCards({ trades = [], onEdit, collapsible = false, maxLots, onDeleted, onDeletingChange, disabled = false }) {
+  return <div className="journal-trades">{trades.map((trade, index) => <JournalTradeCard key={trade.key} trade={trade} index={index} onEdit={onEdit} collapsible={collapsible} maxLots={maxLots} onDeleted={onDeleted} onDeletingChange={onDeletingChange} disabled={disabled} />)}</div>
 }
 
 function TradePlaybook({ setup, preserved = true }) {
@@ -41,15 +42,16 @@ function TradePlaybook({ setup, preserved = true }) {
   return <section className="playbook-trade-reference"><h4>Playbook · {setup.name}</h4><p className="analysis-help">{preserved ? 'Original setup rules recorded with this trade.' : 'A copy of these rules will be recorded when you save the trade.'}</p><PlaybookRules setup={setup} /></section>
 }
 
-function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots }) {
+function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots, onDeleted, onDeletingChange, disabled }) {
   const [expanded, setExpanded] = useState(!collapsible)
   const detailsId = useId()
   return <article className="premarket-card journal-trade">
-    <div className="analysis-card-heading"><div><p className="section-kicker">TRADE {index + 1} · {trade.status.toUpperCase()}</p><h3>{trade.side} · {trade.contract}</h3></div><div className="journal-trade-actions">{collapsible && <button type="button" className="journal-trade-toggle" aria-label={expanded ? 'Collapse trade' : 'Expand trade'} title={expanded ? 'Collapse trade' : 'Expand trade'} aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={expanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} /></svg></button>}{onEdit && <button type="button" className="premarket-button" onClick={() => onEdit(trade.key)}>View / edit</button>}</div></div>
+    <div className="analysis-card-heading"><div><p className="section-kicker">TRADE {index + 1} · {trade.status.toUpperCase()}{trade.trade_type ? ' · ' + trade.trade_type.toUpperCase() : ''}</p><h3>{trade.side} · {trade.contract}</h3></div><div className="journal-trade-actions">{collapsible && <button type="button" className="journal-trade-toggle" aria-label={expanded ? 'Collapse trade' : 'Expand trade'} title={expanded ? 'Collapse trade' : 'Expand trade'} aria-expanded={expanded} aria-controls={detailsId} onClick={() => setExpanded(!expanded)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={expanded ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} /></svg></button>}{onEdit && <button type="button" className="premarket-button" disabled={disabled} onClick={() => onEdit(trade.key)}>View / edit</button>}</div></div>
+    {onDeleted && <DeleteRecordButton endpoint={'/api/gold-journal/' + trade.trading_date + '/trades/' + trade.key} record={trade} label="Delete trade" confirmation={'Delete this ' + trade.contract + ' trade? It will be removed from Journal and trade totals.'} disabled={disabled} onDeletingChange={onDeletingChange} onDeleted={onDeleted} />}
     {collapsible && !expanded && <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Entry · IST', executionTime(trade.entry_at)], ['Lots', trade.lots], ['Adherence', trade.adherence || 'Not rated']].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}
     {maxLots !== null && maxLots !== undefined && trade.lots > maxLots && <TradeLotRisk lots={trade.lots} limit={maxLots} />}
     <div id={detailsId} hidden={!expanded}>
-    <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Entry · IST', executionTime(trade.entry_at)], ['Exit · IST', executionTime(trade.exit_at)], ['Lots', trade.lots], ['Session', trade.session || 'Not recorded'], ['Adherence', trade.adherence || 'Not rated'], ['Charges · included in net', money(trade.charges)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    <dl className="analysis-review-values">{[['Net P&L', trade.status === 'Open' ? 'Open position' : money(trade.net_pnl)], ['Trade type', trade.trade_type || 'Not specified'], ['Entry · IST', executionTime(trade.entry_at)], ['Exit · IST', executionTime(trade.exit_at)], ['Lots', trade.lots], ['Session', trade.session || 'Not recorded'], ['Adherence', trade.adherence || 'Not rated'], ['Charges · included in net', money(trade.charges)]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
     {!trade.planned_setup && <p className="analysis-help">Entry {price(trade.entry_price)} · Exit {price(trade.exit_price)} · Actual stop {price(trade.actual_stop)} ₹/g</p>}
     <PlanActual trade={trade} />
     <TradePlaybook setup={trade.playbook_setup} />
@@ -59,10 +61,11 @@ function JournalTradeCard({ trade, index, onEdit, collapsible, maxLots }) {
   </article>
 }
 
-function JournalList({ date, onSelect }) {
+function JournalList({ date, onSelect, onSavingChange }) {
   const [record, setRecord] = useState(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
+  const [deleting, setDeleting] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     api.get('/api/gold-journal/' + date, { signal: controller.signal, timeout: 15000 }).then((response) => {
@@ -74,13 +77,14 @@ function JournalList({ date, onSelect }) {
     {error ? <div className="premarket-alert" role="alert">{error}<button type="button" className="premarket-button" onClick={() => setAttempt(attempt + 1)}>Retry</button></div> : !record ? <p role="status">Loading trades…</p> : <>
       <JournalTotals summary={record.summary} />
       <GoldRiskChecks risk={record.risk} />
-      <div className="analysis-card-heading journal-list-heading"><div><h2>Executed trades</h2><p className="analysis-help">Record one entry and one exit per trade. Open positions can be closed later.</p></div><button type="button" className="premarket-button premarket-button--primary" onClick={() => onSelect(crypto.randomUUID())}>+ Add trade</button></div>
-      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={onSelect} collapsible maxLots={record.risk?.max_lots} /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first Gold Petal trade, or review a no-trade day in Analysis.</p></div>}
+      <div className="analysis-card-heading journal-list-heading"><div><h2>Executed trades</h2><p className="analysis-help">Record one entry and one exit per trade. Open positions can be closed later.</p></div><button type="button" className="premarket-button premarket-button--primary" disabled={deleting} onClick={() => onSelect(crypto.randomUUID())}>+ Add trade</button></div>
+      {record.trades.length ? <JournalTradeCards trades={record.trades} onEdit={(key) => { if (!deleting) onSelect(key) }} collapsible maxLots={record.risk?.max_lots} disabled={deleting} onDeletingChange={(value) => { setDeleting(value); onSavingChange(value) }} onDeleted={() => { setRecord(null); setAttempt((value) => value + 1) }} /> : <div className="premarket-card journal-empty"><span aria-hidden="true">≋</span><h3>No trades recorded</h3><p>Add your first Gold Petal trade, or review a no-trade day in Analysis.</p></div>}
     </>}
   </>
 }
 
-function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) {
+function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack, onDeleted }) {
+  const [deleting, setDeleting] = useState(false)
   const [latestExitTime, setLatestExitTime] = useState(currentIstDateTime)
   useEffect(() => {
     const timer = window.setInterval(() => setLatestExitTime(currentIstDateTime()), 1000)
@@ -95,6 +99,7 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
   const fields = [
     ['contract', 'Contract / expiry *', { required: true, maxLength: 100, placeholder: 'e.g. Gold Petal Dec 2026' }],
     ['side', 'Side *', { options: ['Buy', 'Sell'], required: true }],
+    ['trade_type', 'Trade type', { options: ['Intraday', 'Swing'], emptyLabel: 'Select trade type' }],
     ['entry_at', 'Entry time · IST * (9:00 am–11:30 pm)', { type: 'datetime-local', required: true, min: date + 'T09:00', max: date + 'T23:30' }],
     ['entry_price', 'Entry price · ₹/g *', { type: 'number', required: true, min: '0.0001', max: '9999999999.9999', step: '0.0001' }],
     ['lots', 'Executed lots *', { type: 'number', required: true, min: 1, max: 100000, step: 1 }],
@@ -108,10 +113,10 @@ function TradeEditor({ date, tradeKey, onDirtyChange, onSavingChange, onBack }) 
     ['notes', 'Entry reason / review notes', { type: 'textarea', placeholder: 'Why did you enter? Was the trigger respected? Note any stop changes or mistakes.' }],
   ]
   return <>
-    <button className="premarket-button journal-back" type="button" disabled={state.saving} onClick={onBack}>← All trades</button>
+    <div className="record-editor-actions"><button className="premarket-button" type="button" disabled={state.saving || deleting} onClick={onBack}>← All trades</button>{state.record?.saved_at && <DeleteRecordButton endpoint={'/api/gold-journal/' + date + '/trades/' + tradeKey} record={state.record} label="Delete trade" confirmation="Delete this trade? It will be removed from Journal and trade totals. Any unsaved edits will be discarded." disabled={state.saving || deleting} onDeletingChange={(value) => { setDeleting(value); onSavingChange(value) }} onDeleted={onDeleted} />}</div>
     <AnalysisFeedback state={state} />
     {!state.loading && state.loaded && <GoldRiskChecks risk={state.risk} editing={state.editing} />}
-    {!state.loading && state.loaded && (!state.editing ? <><JournalTradeCards trades={[state.record]} maxLots={state.risk?.max_lots} /><button className="premarket-button premarket-button--primary" type="button" onClick={state.edit}>Edit trade</button></> : <form onSubmit={state.save}><fieldset className="premarket-form" disabled={state.saving}>
+    {!state.loading && state.loaded && (!state.editing ? <><JournalTradeCards trades={[state.record]} maxLots={state.risk?.max_lots} /><button className="premarket-button premarket-button--primary" type="button" disabled={deleting} onClick={state.edit}>Edit trade</button></> : <form onSubmit={state.save}><fieldset className="premarket-form" disabled={state.saving || deleting}>
       <section className="premarket-card"><h2>{state.record?.saved_at ? 'Edit trade' : 'New trade'}</h2><p className="analysis-help">Required fields use *. Leave both exit fields empty for an open position. Enter net P&amp;L after all charges; charges are recorded for reference and are not subtracted again.</p>
         <div className="premarket-field"><label htmlFor="journal-setup">Daily planned setup</label><select id="journal-setup" value={state.data.setup_key} onChange={(event) => change('setup_key', event.target.value)}><option value="">Unplanned / no daily plan link</option>{setups.map((setup, index) => <option key={setup.key} value={setup.key}>Setup {index + 1} · {setup.side || 'Direction not set'} · {setup.trigger?.slice(0, 70) || 'No trigger'}</option>)}{state.record?.setup_key && !setups.some((setup) => setup.key === state.record.setup_key) && <option value={state.record.setup_key}>Original saved setup · removed from plan</option>}</select>{state.errors.setup_key && <small className="premarket-field-error">{state.errors.setup_key[0]}</small>}</div>
         <p className="analysis-help">Linking a setup keeps a copy of its values. Changing this selection replaces that copy when you save.</p>
@@ -143,5 +148,5 @@ export default function GoldJournal({ date, initialTradeKey = null, onDateChange
   return <section className="gold-journal" aria-labelledby="journal-title"><div className="premarket-heading"><div><p className="section-kicker">GOLD PETAL · EXECUTION & REVIEW</p><h1 id="journal-title">Journal</h1><p>Your actual trades, their results, and how they followed the plan.</p></div><label className="premarket-date"><span>Trading date · IST</span><input type="date" value={date} disabled={saving} onChange={(event) => {
     const value = event.target.value
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) guard(() => { setTradeKey(null); onDateChange(value) })
-  }} /></label></div>{tradeKey ? <TradeEditor key={date + tradeKey} date={date} tradeKey={tradeKey} onDirtyChange={(value) => { setDirty(value); onDirtyChange(value) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} onBack={() => guard(() => setTradeKey(null))} /> : <JournalList key={date} date={date} onSelect={setTradeKey} />}</section>
+  }} /></label></div>{tradeKey ? <TradeEditor key={date + tradeKey} date={date} tradeKey={tradeKey} onDirtyChange={(value) => { setDirty(value); onDirtyChange(value) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} onBack={() => guard(() => setTradeKey(null))} onDeleted={() => { setDirty(false); onDirtyChange(false); setTradeKey(null) }} /> : <JournalList key={date} date={date} onSelect={(key) => { if (!saving) setTradeKey(key) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} />}</section>
 }

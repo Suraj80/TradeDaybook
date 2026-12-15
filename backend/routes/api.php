@@ -10,6 +10,7 @@ use App\Http\Controllers\GoldPremarketController;
 use App\Http\Controllers\GoldPremarketImageController;
 use App\Http\Controllers\GoldTradingPlanController;
 use App\Http\Controllers\GoldWeeklyReviewController;
+use App\Http\Controllers\PersonalNoteController;
 use App\Http\Resources\UserResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,16 +28,23 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/notes', [PersonalNoteController::class, 'index']);
+    Route::get('/notes/{key}', [PersonalNoteController::class, 'show']);
+    Route::put('/notes/{key}', [PersonalNoteController::class, 'update']);
+    Route::delete('/notes/{key}', [PersonalNoteController::class, 'destroy']);
+    Route::post('/notes/{key}/restore', [PersonalNoteController::class, 'restore']);
     Route::get('/gold-weekly-review/{week}/report', [GoldWeeklyReviewController::class, 'report']);
     Route::get('/gold-weekly-review/{week}', [GoldWeeklyReviewController::class, 'show']);
     Route::put('/gold-weekly-review/{week}', [GoldWeeklyReviewController::class, 'update']);
     Route::get('/gold-playbook', [GoldPlaybookController::class, 'index']);
     Route::get('/gold-playbook/{key}', [GoldPlaybookController::class, 'show']);
     Route::put('/gold-playbook/{key}', [GoldPlaybookController::class, 'update']);
+    Route::delete('/gold-playbook/{key}', [GoldPlaybookController::class, 'destroy']);
     Route::get('/gold-calendar/{month}', [GoldCalendarController::class, 'index']);
     Route::get('/gold-journal/{date}', [GoldJournalController::class, 'index']);
     Route::get('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'show']);
     Route::put('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'update']);
+    Route::delete('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'destroy']);
     Route::get('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'show']);
     Route::put('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'update']);
     Route::get('/gold-postmarket/{date}', [GoldPostmarketController::class, 'show']);

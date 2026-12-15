@@ -105,6 +105,7 @@ export default function useAnalysisSection({ endpoint, normalize, encode, onDirt
       setDirty(false)
       onDirtyChange(false)
       window.scrollTo({ top: 0, behavior: 'smooth' })
+      return response.data.data
     } catch (failure) {
       const fields = failure.response?.data?.errors ?? {}
       setErrors(fields)

@@ -9,6 +9,7 @@ use App\Models\GoldPlaybookSetup;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -26,7 +27,8 @@ class GoldPlaybookController extends Controller
     {
         $this->validateKey($key);
         $attributes = ['user_id' => $request->user()->id, 'key' => $key];
-        $setup = GoldPlaybookSetup::query()->where($attributes)->first() ?? new GoldPlaybookSetup($attributes);
+        $setup = GoldPlaybookSetup::withTrashed()->where($attributes)->first() ?? new GoldPlaybookSetup($attributes);
+        abort_if($setup->trashed(), 404);
 
         return $this->respond($setup);
     }
@@ -39,7 +41,8 @@ class GoldPlaybookController extends Controller
             $setup = DB::transaction(function () use ($request, $key, &$createdPaths): GoldPlaybookSetup {
                 User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
                 $attributes = ['user_id' => $request->user()->id, 'key' => $key];
-                $setup = GoldPlaybookSetup::query()->where($attributes)->first() ?? new GoldPlaybookSetup($attributes);
+                $setup = GoldPlaybookSetup::withTrashed()->where($attributes)->first() ?? new GoldPlaybookSetup($attributes);
+                abort_if($setup->trashed(), 409, 'This setup was deleted. Return to the playbook before continuing.');
                 if (($setup->revision ?? 0) !== $request->integer('revision')) {
                     throw ValidationException::withMessages(['revision' => 'This setup changed in another window. Reopen it from the playbook before saving.']);
                 }
@@ -56,6 +59,24 @@ class GoldPlaybookController extends Controller
         }
 
         return $this->respond($setup);
+    }
+
+    public function destroy(Request $request, string $key): Response
+    {
+        $this->validateKey($key);
+        $request->validate(['revision' => ['required', 'integer', 'min:0']]);
+        DB::transaction(function () use ($request, $key): void {
+            User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+            $setup = GoldPlaybookSetup::query()->where('user_id', $request->user()->id)->where('key', $key)->firstOrFail();
+            if ($setup->revision !== $request->integer('revision')) {
+                throw ValidationException::withMessages(['revision' => 'This setup changed in another window. Reopen it before deleting.']);
+            }
+            $setup->revision++;
+            $setup->save();
+            $setup->delete();
+        });
+
+        return response()->noContent();
     }
 
     private function respond(GoldPlaybookSetup $setup): GoldPlaybookSetupResource

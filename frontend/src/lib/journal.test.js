@@ -23,6 +23,12 @@ test('empty trade fields remain missing and pending attachments are submitted', 
   assert.deepEqual(body.images, ['pending attachment'])
 })
 
+test('trade types restore and serialize without assigning a type to older trades', () => {
+  assert.equal(normalizeTrade({}).trade_type, '')
+  assert.equal(tradeBody(normalizeTrade({})).trade_type, null)
+  for (const type of ['Intraday', 'Swing']) assert.equal(tradeBody(normalizeTrade({ trade_type: type })).trade_type, type)
+})
+
 test('retrospective associations compare setup save time with IST entry', () => {
   assert.equal(retrospectiveSetup({ saved_at: '2026-12-15T04:29:00Z' }, '2026-12-15T10:00'), false)
   assert.equal(retrospectiveSetup({ saved_at: '2026-12-15T04:31:00Z' }, '2026-12-15T10:00'), true)

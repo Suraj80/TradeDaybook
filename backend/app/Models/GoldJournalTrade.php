@@ -7,14 +7,17 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'trading_date', 'key', 'revision', 'contract', 'side', 'entry_at', 'exit_at', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'planned_setup', 'playbook_key', 'playbook_setup'])]
+#[Fillable(['user_id', 'trading_date', 'key', 'revision', 'contract', 'side', 'entry_at', 'exit_at', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'planned_setup', 'playbook_key', 'playbook_setup', 'trade_type'])]
 class GoldJournalTrade extends Model
 {
     /** @use HasFactory<GoldJournalTradeFactory> */
     use HasFactory;
 
-    public const FIELDS = ['contract', 'side', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'playbook_key'];
+    use SoftDeletes;
+
+    public const FIELDS = ['contract', 'side', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'playbook_key', 'trade_type'];
 
     protected function casts(): array
     {

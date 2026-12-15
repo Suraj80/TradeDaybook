@@ -1,4 +1,4 @@
-export const tradeFields = ['contract', 'side', 'entry_at', 'exit_at', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'playbook_key']
+export const tradeFields = ['contract', 'side', 'trade_type', 'entry_at', 'exit_at', 'entry_price', 'exit_price', 'actual_stop', 'lots', 'charges', 'net_pnl', 'session', 'adherence', 'notes', 'setup_key', 'playbook_key']
 
 export function normalizeTrade(record) {
   return { ...Object.fromEntries(tradeFields.map((field) => [field, record?.[field] ?? ''])), entry_at: record?.entry_at || (record?.trading_date ? record.trading_date + 'T09:00' : ''), revision: record?.revision ?? 0, images: record?.images ?? [], pendingImages: [] }

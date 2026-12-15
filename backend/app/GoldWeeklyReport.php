@@ -50,7 +50,7 @@ class GoldWeeklyReport
             'adherence_results' => self::groups($trades, fn (GoldJournalTrade $trade): string => self::adherence($trade)),
             'setups' => $trades->groupBy(fn (GoldJournalTrade $trade): string => self::setup($trade)['id'])->map(fn (Collection $group, string $id): array => ['id' => $id, 'label' => self::setup($group->first())['label'], 'summary' => GoldJournalSummary::fromTrades($group)])->values(),
             'setup_options' => $options, 'days' => $days,
-            'trades' => $trades->map(fn (GoldJournalTrade $trade): array => ['key' => $trade->key, 'trading_date' => $trade->trading_date, 'contract' => $trade->contract, 'side' => $trade->side,
+            'trades' => $trades->map(fn (GoldJournalTrade $trade): array => ['key' => $trade->key, 'trading_date' => $trade->trading_date, 'contract' => $trade->contract, 'side' => $trade->side, 'trade_type' => $trade->trade_type,
                 'entry_at' => $trade->entry_at->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'), 'status' => $trade->exit_at === null ? 'Open' : 'Closed', 'net_pnl' => $trade->exit_at === null ? null : $trade->net_pnl,
                 'session' => $trade->session ?? 'Unspecified', 'adherence' => self::adherence($trade), 'setup' => self::setup($trade)['label']])];
     }
