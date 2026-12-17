@@ -9,6 +9,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -28,6 +29,38 @@ class GoldJournalTest extends TestCase
     private function payload(array $changes = []): array
     {
         return array_replace(['revision' => 0, 'contract' => 'Gold Petal Dec 2026', 'side' => 'Buy', 'entry_at' => '2026-12-15T10:00', 'entry_price' => '14000', 'lots' => 2], $changes);
+    }
+
+    public function test_trade_history_is_private_and_filters_both_metals_across_dates(): void
+    {
+        $this->getJson('/api/gold-trade-history')->assertUnauthorized();
+        $owner = User::factory()->create();
+        $other = User::factory()->create();
+        GoldJournalTrade::factory()->create(['user_id' => $owner->id, 'trading_date' => '2026-12-15', 'instrument' => 'gold_petal', 'contract' => 'Gold Petal Dec', 'trade_type' => 'Intraday', 'session' => 'Morning', 'net_pnl' => '125.00', 'exit_at' => '2026-12-15 06:00:00']);
+        $silver = GoldJournalTrade::factory()->create(['user_id' => $owner->id, 'trading_date' => '2026-12-16', 'contract' => 'Silver100 Dec', 'trade_type' => 'Swing', 'session' => 'US open', 'net_pnl' => '-50.00', 'exit_at' => '2026-12-16 11:00:00']);
+        DB::table('gold_journal_trades')->where('id', $silver->id)->update(['instrument' => 'silver100']);
+        GoldJournalTrade::factory()->create(['user_id' => $other->id, 'trading_date' => '2026-12-17', 'contract' => 'Private trade']);
+
+        $this->actingAs($owner);
+        $this->getJson('/api/gold-trade-history?instrument=all')->assertSuccessful()->assertJsonPath('data.pagination.total', 2)->assertJsonPath('data.trades.0.instrument', 'silver100')->assertJsonPath('data.trades.1.instrument', 'gold_petal');
+        $this->getJson('/api/gold-trade-history?instrument=silver100&trade_type=Swing&from=2026-12-16&to=2026-12-16')->assertSuccessful()->assertJsonPath('data.pagination.total', 1)->assertJsonPath('data.trades.0.contract', 'Silver100 Dec');
+        $this->getJson('/api/gold-trade-history?instrument=gold_petal&session=Morning&search=Petal')->assertSuccessful()->assertJsonPath('data.pagination.total', 1);
+        $this->getJson('/api/gold-trade-history?from=2026-12-17&to=2026-12-15')->assertUnprocessable();
+    }
+
+    public function test_trade_history_filters_saved_setups_and_plan_adherence_and_excludes_deleted_trades(): void
+    {
+        $owner = User::factory()->create();
+        $setupKey = (string) Str::uuid();
+        $linked = GoldJournalTrade::factory()->create(['user_id' => $owner->id, 'setup_key' => $setupKey, 'planned_setup' => ['trigger' => 'Breakout'], 'adherence' => 'Followed']);
+        $deleted = GoldJournalTrade::factory()->create(['user_id' => $owner->id, 'contract' => 'Deleted trade']);
+        $deleted->delete();
+        $this->actingAs($owner);
+
+        $this->getJson('/api/gold-trade-history?adherence=Followed')->assertSuccessful()->assertJsonPath('data.pagination.total', 1)->assertJsonPath('data.trades.0.key', $linked->key);
+        $this->getJson('/api/gold-trade-history?setup=plan:2026-12-15:'.$setupKey)->assertSuccessful()->assertJsonPath('data.pagination.total', 1);
+        $this->getJson('/api/gold-trade-history?setup=unlinked')->assertSuccessful()->assertJsonPath('data.pagination.total', 0);
+        $this->getJson('/api/gold-trade-history?search=Deleted')->assertSuccessful()->assertJsonPath('data.pagination.total', 0);
     }
 
     public function test_journal_is_private_and_an_empty_day_creates_no_rows(): void

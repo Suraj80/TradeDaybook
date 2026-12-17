@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoldAnalysisImageController;
+use App\Http\Controllers\GoldAnalysisResetController;
 use App\Http\Controllers\GoldCalendarController;
 use App\Http\Controllers\GoldDashboardController;
 use App\Http\Controllers\GoldJournalController;
@@ -43,11 +44,13 @@ Route::middleware('auth:sanctum')->group(function (): void {
     Route::put('/gold-playbook/{key}', [GoldPlaybookController::class, 'update']);
     Route::delete('/gold-playbook/{key}', [GoldPlaybookController::class, 'destroy']);
     Route::get('/gold-calendar/{month}', [GoldCalendarController::class, 'index']);
+    Route::get('/gold-trade-history', [GoldJournalController::class, 'history']);
     Route::get('/gold-journal/{date}', [GoldJournalController::class, 'index']);
     Route::get('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'show']);
     Route::put('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'update']);
     Route::delete('/gold-journal/{date}/trades/{key}', [GoldJournalController::class, 'destroy']);
     Route::get('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'show']);
+    Route::delete('/gold-analysis/{date}', [GoldAnalysisResetController::class, 'destroy']);
     Route::put('/gold-trading-plan/{date}', [GoldTradingPlanController::class, 'update']);
     Route::get('/gold-postmarket/{date}', [GoldPostmarketController::class, 'show']);
     Route::put('/gold-postmarket/{date}', [GoldPostmarketController::class, 'update']);

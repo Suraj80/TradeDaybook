@@ -24,6 +24,103 @@ use Illuminate\Validation\ValidationException;
 
 class GoldJournalController extends Controller
 {
+    public function history(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'instrument' => ['nullable', 'in:all,gold_petal,silver100'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'trade_type' => ['nullable', 'in:Intraday,Swing'],
+            'session' => ['nullable', 'in:Morning,Europe open,US open,Unspecified'],
+            'adherence' => ['nullable', 'in:Followed,Partially followed,Broke plan,Unplanned,Unrated'],
+            'setup' => ['nullable', 'string', 'max:100'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $owner = $request->user()->id;
+        $query = GoldJournalTrade::withoutGlobalScope('instrument')->where('user_id', $owner);
+        if (($filters['instrument'] ?? 'all') !== 'all') {
+            $query->where('instrument', $filters['instrument']);
+        }
+        if (! empty($filters['from'])) {
+            $query->where('trading_date', '>=', $filters['from']);
+        }
+        if (! empty($filters['to'])) {
+            $query->where('trading_date', '<=', $filters['to']);
+        }
+        if (! empty($filters['trade_type'])) {
+            $query->where('trade_type', $filters['trade_type']);
+        }
+        if (! empty($filters['session'])) {
+            if ($filters['session'] === 'Unspecified') {
+                $query->whereNull('session');
+            } else {
+                $query->where('session', $filters['session']);
+            }
+        }
+        if (! empty($filters['adherence'])) {
+            $rating = $filters['adherence'];
+            if ($rating === 'Unplanned') {
+                $query->where(fn ($q) => $q->whereNull('setup_key')->orWhereNull('planned_setup')->orWhere('adherence', 'No plan'));
+            } elseif ($rating === 'Unrated') {
+                $query->whereNotNull('setup_key')->whereNotNull('planned_setup')->where(fn ($q) => $q->whereNull('adherence')->orWhereNotIn('adherence', ['Followed', 'Partially followed', 'Broke plan', 'No plan']));
+            } else {
+                $query->whereNotNull('setup_key')->whereNotNull('planned_setup')->where('adherence', $rating);
+            }
+        }
+        if (! empty($filters['setup'])) {
+            if ($filters['setup'] === 'unlinked') {
+                $query->whereNull('setup_key')->whereNull('playbook_key');
+            } elseif (str_starts_with($filters['setup'], 'playbook:')) {
+                $query->where('playbook_key', substr($filters['setup'], 9));
+            } elseif (str_starts_with($filters['setup'], 'plan:')) {
+                $parts = explode(':', $filters['setup'], 3);
+                if (count($parts) === 3) {
+                    $query->where('trading_date', $parts[1])->where('setup_key', $parts[2])->whereNull('playbook_key');
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+        if (! empty($filters['search'])) {
+            $term = '%'.addcslashes($filters['search'], '%_\\').'%';
+            $query->where(fn ($q) => $q->where('contract', 'like', $term)->orWhere('notes', 'like', $term));
+        }
+
+        $optionQuery = GoldJournalTrade::withoutGlobalScope('instrument')->where('user_id', $owner);
+        if (($filters['instrument'] ?? 'all') !== 'all') {
+            $optionQuery->where('instrument', $filters['instrument']);
+        }
+        $options = $optionQuery->get(['trading_date', 'setup_key', 'planned_setup', 'playbook_key', 'playbook_setup'])
+            ->map(function (GoldJournalTrade $trade): array {
+                if ($trade->playbook_key !== null) {
+                    return ['id' => 'playbook:'.$trade->playbook_key, 'label' => $trade->playbook_setup['name'] ?? 'Playbook setup'];
+                }
+                if ($trade->setup_key !== null) {
+                    return ['id' => 'plan:'.$trade->trading_date.':'.$trade->setup_key, 'label' => 'Daily setup · '.$trade->trading_date.' · '.($trade->planned_setup['trigger'] ?? $trade->planned_setup['side'] ?? 'Untitled')];
+                }
+
+                return ['id' => 'unlinked', 'label' => 'No setup linked'];
+            })->unique('id')->sortBy('label')->values();
+        $trades = $query->orderByDesc('trading_date')->orderByDesc('entry_at')->orderByDesc('id')->paginate(20);
+
+        return response()->json(['data' => [
+            'trades' => $trades->getCollection()->map(fn (GoldJournalTrade $trade): array => [
+                'key' => $trade->key, 'trading_date' => $trade->trading_date, 'instrument' => $trade->instrument,
+                'contract' => $trade->contract, 'side' => $trade->side, 'trade_type' => $trade->trade_type,
+                'entry_at' => $trade->entry_at->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'),
+                'status' => $trade->exit_at === null ? 'Open' : 'Closed', 'net_pnl' => $trade->exit_at === null ? null : $trade->net_pnl,
+                'session' => $trade->session ?? 'Unspecified',
+                'adherence' => $trade->setup_key === null || $trade->planned_setup === null || $trade->adherence === 'No plan' ? 'Unplanned' : ($trade->adherence ?? 'Unrated'),
+                'setup' => $trade->playbook_key !== null ? ($trade->playbook_setup['name'] ?? 'Playbook setup') : ($trade->setup_key !== null ? ($trade->planned_setup['trigger'] ?? 'Daily setup') : 'No setup linked'),
+            ])->values(),
+            'setup_options' => $options,
+            'pagination' => ['page' => $trades->currentPage(), 'last_page' => $trades->lastPage(), 'total' => $trades->total()],
+        ]]);
+    }
+
     public function index(Request $request, string $date): JsonResponse
     {
         $this->validateRoute($date);

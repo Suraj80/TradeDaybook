@@ -1,0 +1,20 @@
+.trade-history { max-width: 1450px; margin: 0 auto; }
+.trade-history-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 14px; align-items: end; padding: 20px; margin: 22px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.trade-history-filters label { display: grid; gap: 7px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.trade-history-filters :is(input, select) { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--paper); font: inherit; }
+.trade-history-filters .premarket-button { min-height: 40px; }
+.trade-history-results { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; }
+.trade-history-results .analysis-card-heading { margin: 0; padding: 18px 20px; border-bottom: 1px solid var(--line); }
+.trade-history-list { display: grid; }
+.trade-history-row { display: flex; width: 100%; justify-content: space-between; gap: 20px; padding: 17px 20px; border: 0; border-bottom: 1px solid var(--line); color: var(--ink); background: transparent; text-align: left; cursor: pointer; }
+.trade-history-row:last-child { border-bottom: 0; }
+.trade-history-row:hover, .trade-history-row:focus-visible { background: var(--surface-soft); }
+.trade-history-main, .trade-history-detail { display: grid; gap: 5px; }
+.trade-history-main small, .trade-history-detail small, .trade-history-detail > span { color: var(--muted); }
+.trade-history-detail { flex: 0 0 auto; text-align: right; }
+.trade-history-result--positive { color: var(--positive); }
+.trade-history-result--negative { color: var(--negative); }
+.trade-history-result--neutral { color: var(--ink); }
+.trade-history-empty { padding: 25px 20px; color: var(--muted); }
+.trade-history-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 14px 20px; border-top: 1px solid var(--line); }
+@media (max-width: 600px) { .trade-history-row { flex-direction: column; gap: 10px; } .trade-history-detail { display: flex; justify-content: space-between; text-align: left; } .trade-history-detail small { display: none; } }
