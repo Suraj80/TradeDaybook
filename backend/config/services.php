@@ -18,6 +18,11 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'review_model' => env('OPENAI_REVIEW_MODEL', 'gpt-6-luna'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

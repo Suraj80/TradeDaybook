@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AiWeeklyReviewController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GoldAnalysisImageController;
 use App\Http\Controllers\GoldAnalysisResetController;
@@ -30,6 +31,9 @@ Route::post('/register', [AuthController::class, 'register'])->middleware('throt
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
 
 Route::middleware('auth:sanctum')->group(function (): void {
+    Route::get('/ai-weekly-reviews/{week}', [AiWeeklyReviewController::class, 'index']);
+    Route::post('/ai-weekly-reviews/{week}', [AiWeeklyReviewController::class, 'store']);
+    Route::get('/ai-weekly-reviews/{week}/generations/{id}', [AiWeeklyReviewController::class, 'show']);
     Route::get('/gold-dashboard/{date}', [GoldDashboardController::class, 'show']);
     Route::get('/notes', [PersonalNoteController::class, 'index']);
     Route::get('/notes/{key}', [PersonalNoteController::class, 'show']);

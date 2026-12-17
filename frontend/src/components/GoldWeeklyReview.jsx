@@ -8,6 +8,7 @@ import { resultTone } from '../lib/calendar'
 import { todayIst } from '../lib/premarket'
 import { normalizeWeekly, shiftWeek, weekLabel, weekStart, weeklyBody } from '../lib/weekly'
 import { AnalysisFeedback, AnalysisField } from './AnalysisFields'
+import AiWeeklyReview from './AiWeeklyReview'
 import './GoldPremarket.css'
 import './GoldWeeklyReview.css'
 
@@ -78,6 +79,7 @@ export default function GoldWeeklyReview({ metal, date, onDateChange, onDirtyCha
   }
   return <section className="gold-weekly-review" aria-labelledby="weekly-title"><div className="premarket-heading"><div><p className="section-kicker">{metal === 'all' ? 'ALL METALS' : metalName(metal).toUpperCase()} · REFLECT & IMPROVE</p><h1 id="weekly-title">Weekly Review</h1><p>{weekLabel(week)} · Monday–Sunday, IST</p></div><div className="weekly-navigation"><button type="button" className="premarket-button" disabled={saving} onClick={() => changeWeek(weekStart(todayIst()))}>This week</button><button type="button" className="premarket-button" aria-label="Previous week" disabled={saving || !shiftWeek(week, -1)} onClick={() => changeWeek(shiftWeek(week, -1))}>‹</button><label className="premarket-date"><span>Week starting · IST</span><input type="date" min="1000-01-06" max="9998-12-20" value={week} disabled={saving} onChange={(event) => { if (/^[1-9]\d{3}-\d{2}-\d{2}$/.test(event.target.value)) changeWeek(weekStart(event.target.value)) }} /></label><button type="button" className="premarket-button" aria-label="Next week" disabled={saving || !shiftWeek(week, 1)} onClick={() => changeWeek(shiftWeek(week, 1))}>›</button></div></div>
     <WeeklyReport key={'report-' + week + metal} metal={metal} week={week} onOpenTrade={onOpenTrade} onOpenCalendar={onOpenCalendar} />
+    <AiWeeklyReview key={'ai-' + week + metal} week={week} metal={metal} onOpenTrade={onOpenTrade} onOpenCalendar={onOpenCalendar} />
     {metal !== 'all' && <WeeklyReflection key={'reflection-' + week} week={week} onDirtyChange={(value) => { setDirty(value); onDirtyChange(value) }} onSavingChange={(value) => { setSaving(value); onSavingChange(value) }} />}
   </section>
 }

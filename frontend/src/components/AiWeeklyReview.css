@@ -1,0 +1,24 @@
+.ai-review-panel { margin-top: 22px; }
+.ai-review-panel .analysis-card-heading { margin-bottom: 12px; }
+.ai-review-panel .section-kicker { margin: 0 0 5px; }
+.ai-review-intro, .ai-review-muted, .ai-review-meta, .ai-review-coverage { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.ai-review-intro { max-width: 760px; }
+.ai-review-coverage { margin: 12px 0 0; }
+.ai-review-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 18px 0; }
+.ai-review-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.ai-review-toolbar select { max-width: 220px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--paper); }
+.ai-review-stale { padding: 6px 9px; border-radius: 7px; color: var(--negative); background: var(--surface-soft); font-size: 11px; }
+.ai-review-result { padding-top: 16px; border-top: 1px solid var(--line); }
+.ai-review-meta { margin: 0 0 14px; }
+.ai-review-summary { max-width: 900px; color: var(--ink); font-size: 14px; line-height: 1.7; }
+.ai-review-columns, .ai-review-bottom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 20px; }
+.ai-review-findings, .ai-review-bottom > div { padding: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-soft); }
+.ai-review-findings h3, .ai-review-bottom h3 { margin: 0 0 14px; color: var(--ink); font-size: 13px; }
+.ai-review-findings article + article { padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--line); }
+.ai-review-findings p, .ai-review-bottom p, .ai-review-bottom li { margin: 0; color: var(--ink); font-size: 12px; line-height: 1.7; }
+.ai-review-bottom ul { padding-left: 18px; margin: 0; }
+.ai-review-evidence { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.ai-review-evidence button { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; color: var(--green); background: var(--paper); font-size: 11px; cursor: pointer; }
+.ai-review-evidence button:hover { border-color: var(--green); }
+.ai-review-failed { color: var(--negative); font-size: 12px; }
+@media (max-width: 720px) { .ai-review-columns, .ai-review-bottom { grid-template-columns: 1fr; } }

@@ -91,6 +91,21 @@ npm run dev
 
 Open the local URL printed by Vite (usually `http://localhost:5173`). Keep both development servers running so the frontend can reach the API.
 
+## AI Review Coach
+
+Weekly Review can generate an evidence-linked reflection from saved plans, trades, and review notes for Gold Petal, Silver100, or both metals. It runs only when you click **Generate AI review**. Generated versions stay separate from the manually saved weekly reflection, and a version is marked outdated when its source records change. The first release sends text only; uploaded images and personal Notes are excluded.
+
+Set `OPENAI_API_KEY` in `Backend/.env` and optionally change `OPENAI_REVIEW_MODEL` (the example uses `gpt-6-luna`). Keep the key on the Laravel server; do not add it to Vite variables or commit it. API usage is billed separately from ChatGPT. The app limits review requests to 20 per user per day and stores token counts and generation duration with each version.
+
+Generation uses Laravel's database queue. In a third terminal run:
+
+```powershell
+cd Backend
+php artisan queue:work
+```
+
+The UI shows a recoverable failure if generation or the worker fails. Automated tests mock the OpenAI response and make no paid API calls.
+
 ## Product decisions still open
 
 Before automating P&L from prices and size, confirm how the broker represents Gold Petal lots and Nifty executed quantities. Net results are currently entered manually. The PRD also leaves multiple fills and partial exits for a later decision; the current manual workflow uses one entry and one exit price per trade.

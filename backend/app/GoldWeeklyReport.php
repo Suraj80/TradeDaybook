@@ -8,19 +8,20 @@ use App\Models\GoldPremarket;
 use App\Models\GoldTradingPlan;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 class GoldWeeklyReport
 {
-    public static function build(int $owner, CarbonImmutable $start, array $filters, ?CarbonImmutable $end = null): array
+    public static function build(int $owner, CarbonImmutable $start, array $filters, ?CarbonImmutable $end = null, ?string $instrument = null): array
     {
         $end = ($end ?? $start->addDays(6))->startOfDay();
         $range = [$start->format('Y-m-d'), $end->format('Y-m-d')];
-        $all = GoldJournalTrade::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->orderBy('trading_date')->orderBy('entry_at')->orderBy('id')->get();
-        $reviews = GoldPostmarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->groupBy('trading_date');
-        $planned = GoldPremarket::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date')
-            ->merge(GoldTradingPlan::query()->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date'));
+        $all = self::query(GoldJournalTrade::class, $instrument)->where('user_id', $owner)->whereBetween('trading_date', $range)->orderBy('trading_date')->orderBy('entry_at')->orderBy('id')->get();
+        $reviews = self::query(GoldPostmarket::class, $instrument)->where('user_id', $owner)->whereBetween('trading_date', $range)->get(['trading_date', 'activity', 'net_pnl'])->groupBy('trading_date');
+        $planned = self::query(GoldPremarket::class, $instrument)->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date')
+            ->merge(self::query(GoldTradingPlan::class, $instrument)->where('user_id', $owner)->whereBetween('trading_date', $range)->pluck('trading_date'));
         $options = $all->map(fn (GoldJournalTrade $trade): array => self::setup($trade))->unique('id')->sortBy('label')->values();
         if (! empty($filters['setup']) && ! $options->contains('id', $filters['setup'])) {
             throw ValidationException::withMessages(['setup' => 'Choose a setup recorded in this week.']);
@@ -61,6 +62,17 @@ class GoldWeeklyReport
             'trades' => $trades->map(fn (GoldJournalTrade $trade): array => ['key' => $trade->key, 'trading_date' => $trade->trading_date, 'instrument' => $trade->instrument, 'contract' => $trade->contract, 'side' => $trade->side, 'trade_type' => $trade->trade_type,
                 'entry_at' => $trade->entry_at->setTimezone('Asia/Kolkata')->format('Y-m-d\TH:i'), 'status' => $trade->exit_at === null ? 'Open' : 'Closed', 'net_pnl' => $trade->exit_at === null ? null : $trade->net_pnl,
                 'session' => $trade->session ?? 'Unspecified', 'adherence' => self::adherence($trade), 'setup' => self::setup($trade)['label']])];
+    }
+
+    private static function query(string $model, ?string $instrument): Builder
+    {
+        if ($instrument === null) {
+            return $model::query();
+        }
+
+        $query = $model::withoutGlobalScope('instrument');
+
+        return $instrument === 'all' ? $query : $query->where('instrument', $instrument);
     }
 
     private static function adherence(GoldJournalTrade $trade): string
