@@ -1,18 +1,36 @@
 ﻿import { useEffect, useState } from 'react'
 import AuthScreen from './components/AuthScreen'
 import Dashboard from './components/Dashboard'
+import LandingPage from './components/LandingPage'
 import ThemeToggle from './components/ThemeToggle'
 import { api } from './lib/api'
 import './App.css'
 import './theme.css'
 
 function App() {
+  const [publicPath, setPublicPath] = useState(() => ['/login', '/register'].includes(window.location.pathname) ? window.location.pathname : '/')
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light')
   const [user, setUser] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
   const [backendUnavailable, setBackendUnavailable] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
+
+  useEffect(() => {
+    function onLocationChange() { setPublicPath(['/login', '/register'].includes(window.location.pathname) ? window.location.pathname : '/') }
+    window.addEventListener('popstate', onLocationChange)
+    return () => window.removeEventListener('popstate', onLocationChange)
+  }, [])
+
+  useEffect(() => {
+    document.title = user ? 'Dashboard · TradeDaybook' : publicPath === '/login' ? 'Sign in · TradeDaybook' : publicPath === '/register' ? 'Create account · TradeDaybook' : 'TradeDaybook · Plan, journal, improve'
+  }, [publicPath, user])
+
+  function navigate(path, replace = false) {
+    if (window.location.pathname !== path) window.history[replace ? 'replaceState' : 'pushState']({}, '', path)
+    setPublicPath(path)
+    window.scrollTo(0, 0)
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -52,6 +70,10 @@ function App() {
       .then((response) => {
         if (isMounted) {
           setUser(response.data.data)
+          if (window.location.pathname === '/login' || window.location.pathname === '/register') {
+            window.history.replaceState({}, '', '/')
+            setPublicPath('/')
+          }
         }
       })
       .catch((error) => {
@@ -78,6 +100,7 @@ function App() {
       await api.post('/api/logout')
       setUser(null)
       setBackendUnavailable(false)
+      navigate('/')
     } catch {
       setLogoutError('Could not sign out. Check your connection and try again.')
     } finally {
@@ -90,7 +113,8 @@ function App() {
   }
 
   if (!user) {
-    return <AuthScreen onAuthenticated={setUser} backendUnavailable={backendUnavailable} theme={theme} onToggleTheme={toggleTheme} />
+    if (publicPath === '/') return <LandingPage theme={theme} onToggleTheme={toggleTheme} onNavigate={navigate} />
+    return <AuthScreen initialMode={publicPath === '/register' ? 'register' : 'login'} onModeChange={(mode) => navigate('/' + mode)} onBackHome={() => navigate('/')} onAuthenticated={(account) => { setUser(account); navigate('/') }} backendUnavailable={backendUnavailable} theme={theme} onToggleTheme={toggleTheme} />
   }
 
   return <Dashboard user={user} onLogout={handleLogout} isLoggingOut={isLoggingOut} logoutError={logoutError} theme={theme} onToggleTheme={toggleTheme} />

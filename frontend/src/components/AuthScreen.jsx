@@ -11,8 +11,8 @@ function PasswordVisibilityIcon({ visible }) {
   )
 }
 
-function AuthScreen({ onAuthenticated, backendUnavailable, theme, onToggleTheme }) {
-  const [mode, setMode] = useState('login')
+function AuthScreen({ initialMode = 'login', onModeChange, onBackHome, onAuthenticated, backendUnavailable, theme, onToggleTheme }) {
+  const mode = initialMode
   const [showPassword, setShowPassword] = useState(false)
   const [showPasswordConfirmation, setShowPasswordConfirmation] = useState(false)
   const [errors, setErrors] = useState({})
@@ -22,7 +22,7 @@ function AuthScreen({ onAuthenticated, backendUnavailable, theme, onToggleTheme 
   const isRegistering = mode === 'register'
 
   function switchMode(nextMode) {
-    setMode(nextMode)
+    onModeChange(nextMode)
     setErrors({})
     setMessage('')
     setShowPassword(false)
@@ -81,7 +81,7 @@ function AuthScreen({ onAuthenticated, backendUnavailable, theme, onToggleTheme 
   return (
     <main className={`auth-page ${isRegistering ? 'auth-page--register' : 'auth-page--login'}`}>
       <section className="auth-intro" aria-label="About TradeDaybook">
-        <a className="brand brand--light" href="/" aria-label="TradeDaybook home">
+        <a className="brand brand--light" href="/" onClick={(event) => { event.preventDefault(); onBackHome() }} aria-label="TradeDaybook home">
           <span className="brand-mark">T</span>
           <span>TradeDaybook</span>
         </a>
